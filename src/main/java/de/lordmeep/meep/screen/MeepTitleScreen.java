@@ -150,6 +150,7 @@ public final class MeepTitleScreen extends MeepScreen {
     }
 
     private static final OverlayCanvas CAL_LAYER = new OverlayCanvas("calendar");
+    private static final OverlayCanvas WHEEL_LAYER = new OverlayCanvas("calendar_wheel");
 
     private long vibeMenuUntil;
     private boolean draggingVibe;
@@ -199,6 +200,8 @@ public final class MeepTitleScreen extends MeepScreen {
             focus(null);
             calDrag = hit.id().charAt(7);
             calDragAcc = 0;
+            cal.dragCol = calDrag;
+            cal.dragFrac = 0;
             return;
         }
         if (hit != null && hit.id().equals("vibe:slider")) {
@@ -223,17 +226,18 @@ public final class MeepTitleScreen extends MeepScreen {
             return true;
         }
         if (calDrag != 0) {
+            // Rad folgt der Maus direkt; jede halbe Zeile rastet die nächste Zahl in die Mitte
             calDragAcc -= dy * (frame.vh / Math.max(1, height));
-            double row = de.lordmeep.meep.ui.CalendarView.ROW * 0.8;
-            while (calDragAcc >= row) {
-                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, 1);
+            double row = de.lordmeep.meep.ui.CalendarView.ROW;
+            while (calDragAcc >= row / 2) {
+                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, 1, false);
                 calDragAcc -= row;
             }
-            while (calDragAcc <= -row) {
-                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, -1);
+            while (calDragAcc <= -row / 2) {
+                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, -1, false);
                 calDragAcc += row;
             }
-            markDirty();
+            cal.dragFrac = (float) (-calDragAcc / row);
             return true;
         }
         return super.mouseDragged(event, dx, dy);
@@ -242,6 +246,11 @@ public final class MeepTitleScreen extends MeepScreen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (calDrag != 0) {
+            // loslassen: vom aktuellen Versatz weich einrasten
+            if (calDrag == 'h') cal.hourOff += cal.dragFrac;
+            else cal.minOff += cal.dragFrac;
+            cal.dragFrac = 0;
+            cal.dragCol = 0;
             calDrag = 0;
             return true;
         }
@@ -464,7 +473,6 @@ public final class MeepTitleScreen extends MeepScreen {
         if (cal.open && sy != 0 && frame.hover != null && frame.hover.startsWith("cal:wh:")) {
             // Mausrad über einem Uhrzeit-Rad: drehen (runter = weiter)
             de.lordmeep.meep.ui.CalendarView.step(cal, frame.hover.charAt(7), sy < 0 ? 1 : -1);
-            markDirty();
             return true;
         }
         if (cal.open && sy != 0) {
@@ -482,7 +490,6 @@ public final class MeepTitleScreen extends MeepScreen {
 
     @Override
     protected boolean extraAnimating(long now) {
-        if (cal.open && de.lordmeep.meep.ui.CalendarView.tick(cal, now)) return true;
         return layoutMoving || accountsOpen && de.lordmeep.meep.data.Accounts.flow() != null || super.extraAnimating(now);
     }
 
@@ -555,6 +562,17 @@ public final class MeepTitleScreen extends MeepScreen {
             boolean caret = focusedField != null && focusedField.caretVisible(System.currentTimeMillis());
             CAL_LAYER.render(minecraft, g, width, height, mvx, mvy, u -> TitleView.calendar(u, cm, true),
                     "c" + cal.key() + "|" + frame.hover + "|" + caret + focusedField + "|" + de.lordmeep.meep.ui.Theme.accentIndex + de.lordmeep.meep.ui.Palette.mode, 0xffffffff);
+            if (cal.form && cal.wheelShown) {
+                // Zahlen der Uhrzeit-Räder: eigene kleine Ebene, jedes Bild weich animiert
+                de.lordmeep.meep.ui.CalendarView.tick(cal, System.currentTimeMillis());
+                double px = minecraft.getWindow().getHeight() / 720.0;
+                double[] wb = de.lordmeep.meep.ui.CalendarView.wheelBox(cal);
+                WHEEL_LAYER.fixedBox = new java.awt.Rectangle((int) Math.floor(wb[0] * px) - 1, (int) Math.floor(wb[1] * px) - 1,
+                        (int) Math.ceil(wb[2] * px) + 3, (int) Math.ceil(wb[3] * px) + 3);
+                WHEEL_LAYER.render(minecraft, g, width, height, mvx, mvy, u -> de.lordmeep.meep.ui.CalendarView.wheelNumbers(u, cal),
+                        "w" + cal.hour + ":" + cal.min + "|" + cal.allDay + "|" + Math.round(cal.hourOff * 1000) + "," + Math.round(cal.minOff * 1000) + ","
+                                + Math.round(cal.dragFrac * 1000) + cal.dragCol + "|" + wb[0] + "," + wb[1] + de.lordmeep.meep.ui.Theme.accentIndex, 0xffffffff);
+            }
         }
         // Lautstärke-Menü liegt über der Spielerfigur
         if (vibeMenuOpen()) {
@@ -730,6 +748,10 @@ public final class MeepTitleScreen extends MeepScreen {
 
     @Override
     protected void onAction(String id) {
+        if (id.startsWith("cal:wh:")) {
+            de.lordmeep.meep.ui.CalendarView.action(cal, id);
+            return;
+        }
         if (id.startsWith("cal:")) {
             boolean wasOpen = cal.open;
             if (!id.startsWith("cal:f:")) focus(null);

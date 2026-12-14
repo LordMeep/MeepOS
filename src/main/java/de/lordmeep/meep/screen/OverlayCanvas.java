@@ -34,6 +34,8 @@ public final class OverlayCanvas {
     /** Bereich (Pixel), in dem zuletzt etwas zu sehen war – außerhalb ist das Bild garantiert leer. */
     private java.awt.Rectangle lastBox;
     private boolean fresh = true;
+    /** Optional: fester Bereich (Pixel), in dem gezeichnet wird – spart das Absuchen des ganzen Bildes (kleine, schnelle Ebenen). */
+    public java.awt.Rectangle fixedBox;
 
     public void release(Minecraft mc) {
         if (texture != null) {
@@ -112,7 +114,7 @@ public final class OverlayCanvas {
                 mc.getTextureManager().register(id, texture);
             }
             int[] src = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-            java.awt.Rectangle box = fullBefore ? lastBox : bounds(src, w, h);
+            java.awt.Rectangle box = fixedBox != null && !whole ? fixedBox.intersection(new java.awt.Rectangle(0, 0, w, h)) : fullBefore ? lastBox : bounds(src, w, h);
             java.awt.Rectangle region = box == null ? lastBox : lastBox == null ? box : box.union(lastBox);
             if (whole || region != null && !Pixels.uploadRegion(texture, src, w, region)) {
                 // erstes Mal (oder Teil-Upload nicht möglich): alles

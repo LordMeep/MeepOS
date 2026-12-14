@@ -38,6 +38,12 @@ public final class CalendarView {
         /** Räder: Versatz in Zeilen, der weich auf 0 zurückläuft (Animation nach einem Schritt) */
         public float hourOff, minOff;
         long animAt;
+        /** Ziehen: Spalte ('h'/'m', 0 = keine) und Versatz in Zeilen, der direkt der Maus folgt */
+        public char dragCol;
+        public float dragFrac;
+        /** Wo die Räder zuletzt gezeichnet wurden (virtuell); die Zahlen liegen auf einer eigenen kleinen Ebene */
+        public double wheelX, wheelY;
+        public boolean wheelShown;
         /** Tag, an dem das Formular geöffnet wurde (zum Verschieben auf einen anderen Tag) */
         public LocalDate formDay;
         public boolean allDay;
@@ -49,13 +55,14 @@ public final class CalendarView {
 
         public String key() {
             return open + "|" + month + "|" + today + "|" + day + "|" + form + "|" + allDay + before + nag + repeat + tried + "|" + version + "|"
-                     + title.text + "|" + hour + ":" + min + "|" + Math.round(hourOff * 100) + "," + Math.round(minOff * 100) + "|" + formDay + "|" + Calendar.all().size() + Calendar.ringing().size();
+                     + title.text + "|" + (hour >= 12) + "|" + formDay + "|" + Calendar.all().size() + Calendar.ringing().size();
         }
     }
 
     // ------------------------------------------------------------------ Zeichnen
 
     public static void draw(Ui u, State s, boolean hits) {
+        s.wheelShown = false;
         if (!s.open) return;
         double vw = u.f.vw, x = vw - 36 - CAL_W;
         if (hits) u.hit("cal:backdrop", 0, 0, vw, u.f.vh, 0); // daneben klicken schließt
@@ -315,17 +322,17 @@ public final class CalendarView {
         u.strokeRr(x, y, w, h, 12, c(0xffffff, 0.08f));
         // Auswahlband in der Mitte
         u.rr(x + 6, cy - 17, 136, 34, 10, c(a.c1(), off ? 0.05f : 0.14f));
-        java.awt.Shape clip = u.g.getClip();
-        u.g.clip(new java.awt.geom.RoundRectangle2D.Double(x, y, w, h, 24, 24));
-        int h12 = s.hour % 12 == 0 ? 12 : s.hour % 12;
         double hx = x + 42, mx = x + 106;
-        for (int i = -2; i <= 2; i++) {
-            String hv = Integer.toString(Math.floorMod(h12 - 1 + i, 12) + 1);
-            String mv = String.format(Locale.ROOT, "%02d", Math.floorMod(s.min + i, 60));
-            wheelCell(u, hv, hx, cy + (i + s.hourOff) * ROW, i + s.hourOff, on, u.hp(i < 0 ? "cal:wh:h:up" : "cal:wh:h:dn") * (i == 0 ? 0 : 1));
-            wheelCell(u, mv, mx, cy + (i + s.minOff) * ROW, i + s.minOff, on, u.hp(i < 0 ? "cal:wh:m:up" : "cal:wh:m:dn") * (i == 0 ? 0 : 1));
+        // Zeile über/unter der Mitte: beim Überfahren leicht hinterlegen (Klick = ein Schritt)
+        for (String col : new String[] {"h", "m"}) {
+            double cx = col.equals("h") ? hx : mx;
+            float up = u.hp("cal:wh:" + col + ":up"), dn = u.hp("cal:wh:" + col + ":dn");
+            if (up > 0) u.rr(cx - 24, cy - 17 - ROW + 2, 48, ROW - 4, 8, c(0xffffff, 0.05f * up));
+            if (dn > 0) u.rr(cx - 24, cy + 17 + 2, 48, ROW - 4, 8, c(0xffffff, 0.05f * dn));
         }
-        u.g.setClip(clip);
+        s.wheelX = x;
+        s.wheelY = y;
+        s.wheelShown = true;
         Font colon = Fonts.inter(Fonts.BOLD, 20);
         u.textMid(":", x + 74 - u.width(":", colon) / 2, cy - 2, colon, c(TEXT_BRIGHT, 0.8f * on));
         // AM / PM untereinander, klar getrennt
@@ -345,6 +352,33 @@ public final class CalendarView {
             u.hit("cal:wh:" + col, cx - 28, cy - 17, 56, 34, 8);
             u.hit("cal:wh:" + col + ":dn", cx - 28, cy + 17, 56, y + h - cy - 17, 8);
         }
+    }
+
+    /**
+     * Die Zahlen der Räder – eigene kleine Ebene, die jedes Bild neu gezeichnet wird, ohne dass der Kalender oder das
+     * Menü darunter neu gezeichnet werden müssen (sonst ruckelt das Drehen).
+     */
+    public static void wheelNumbers(Ui u, State s) {
+        if (!s.wheelShown) return;
+        double x = s.wheelX, y = s.wheelY, cy = y + WHEEL_H / 2;
+        float on = s.allDay ? 0.35f : 1f;
+        java.awt.Shape clip = u.g.getClip();
+        u.g.clip(new java.awt.geom.RoundRectangle2D.Double(x, y, 140, WHEEL_H, 24, 24));
+        int h12 = s.hour % 12 == 0 ? 12 : s.hour % 12;
+        double hx = x + 42, mx = x + 106;
+        float ho = s.hourOff + (s.dragCol == 'h' ? s.dragFrac : 0), mo = s.minOff + (s.dragCol == 'm' ? s.dragFrac : 0);
+        for (int i = -3; i <= 3; i++) {
+            String hv = Integer.toString(Math.floorMod(h12 - 1 + i, 12) + 1);
+            String mv = String.format(Locale.ROOT, "%02d", Math.floorMod(s.min + i, 60));
+            wheelCell(u, hv, hx, cy + (i + ho) * ROW, i + ho, on, 0);
+            wheelCell(u, mv, mx, cy + (i + mo) * ROW, i + mo, on, 0);
+        }
+        u.g.setClip(clip);
+    }
+
+    /** Bereich der Zahlen (virtuell): x, y, w, h. */
+    public static double[] wheelBox(State s) {
+        return new double[] {s.wheelX, s.wheelY, 140, WHEEL_H};
     }
 
     private static void wheelCell(Ui u, String t, double cx, double cy, double dist, float on, float hover) {
@@ -367,9 +401,20 @@ public final class CalendarView {
 
     /** Ein Rad um delta Schritte drehen ('h' = Stunde, 'm' = Minute). */
     public static void step(State s, char col, int delta) {
+        step(s, col, delta, true);
+    }
+
+    /** anim = false: beim Ziehen folgt das Rad direkt der Maus, ohne nachzufedern. */
+    public static void step(State s, char col, int delta, boolean anim) {
         if (s.allDay) {
             s.allDay = false;
             s.before = 0;
+            s.version++;
+        }
+        if (!anim) {
+            if (col == 'h') s.hour = Math.floorMod(s.hour % 12 + delta, 12) + (s.hour >= 12 ? 12 : 0);
+            else s.min = Math.floorMod(s.min + delta, 60);
+            return;
         }
         if (col == 'h') {
             boolean pm = s.hour >= 12;
@@ -379,7 +424,6 @@ public final class CalendarView {
             s.min = Math.floorMod(s.min + delta, 60);
             s.minOff = Math.max(-2.5f, Math.min(2.5f, s.minOff + delta));
         }
-        s.version++;
     }
 
     /** Räder weich einrasten lassen. true = bewegt sich noch. */
@@ -387,7 +431,7 @@ public final class CalendarView {
         long dt = Math.min(50, Math.max(0, now - s.animAt));
         s.animAt = now;
         if (s.hourOff == 0 && s.minOff == 0) return false;
-        float k = (float) Math.exp(-dt / 60.0);
+        float k = (float) Math.exp(-dt / 70.0);
         s.hourOff *= k;
         s.minOff *= k;
         if (Math.abs(s.hourOff) < 0.01f) s.hourOff = 0;
@@ -465,6 +509,12 @@ public final class CalendarView {
     public static boolean action(State s, String id) {
         if (!id.startsWith("cal:")) return false;
         String r = id.substring(4);
+        if (r.startsWith("wh:")) {
+            // Rad um einen Schritt drehen: nur die kleine Zahlen-Ebene ändert sich, nichts sonst neu zeichnen
+            if (r.endsWith(":up")) step(s, r.charAt(3), -1);
+            else if (r.endsWith(":dn")) step(s, r.charAt(3), 1);
+            return true;
+        }
         s.version++;
         switch (r) {
             case "backdrop" -> s.open = false;
@@ -513,9 +563,6 @@ public final class CalendarView {
                 } else if (r.startsWith("stop:")) {
                     Calendar.Event e = Calendar.find(r.substring(5));
                     if (e != null) Calendar.stop(e);
-                } else if (r.startsWith("wh:")) {
-                    if (r.endsWith(":up")) step(s, r.charAt(3), -1);
-                    else if (r.endsWith(":dn")) step(s, r.charAt(3), 1);
                 } else if (r.startsWith("ampm:")) {
                     s.hour = s.hour % 12 + (r.endsWith("pm") ? 12 : 0);
                 } else if (r.startsWith("before:")) s.before = Integer.parseInt(r.substring(7));
