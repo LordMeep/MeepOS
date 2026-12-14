@@ -1,0 +1,206 @@
+No servers match “	Kein Server passt zu „
+Prompt	Hinweis
+Refresh	Aktualisieren
+Save to my server list after joining	Nach dem Beitreten in meiner Serverliste speichern
+Saved servers appear as tiles in your Multiplayer list.	Gespeicherte Server erscheinen als Kacheln in deiner Mehrspielerliste.
+Server address	Serveradresse
+Server name	Servername
+Server resource packs	Server-Ressourcenpakete
+Sort: 	Sortieren: 
+Tip: paste an address with Ctrl+V	Tipp: Adresse mit Strg+V einfügen
+We ping the server while you type – the preview updates live.	Wir pingen den Server, während du tippst – die Vorschau aktualisiert sich live.
+Your time 	Deine Zeit 
+ attached	 angehängt
+ for “	 für „
+ note	 Notiz
+ selected	 ausgewählt
+ATTACH	ANHÄNGEN
+Also: before:2026-12-01  after:…  date:…  time:20-22  near:100,-200  in:chat  from:name  item:cobblestone	Außerdem: before:2026-12-01  after:…  date:…  time:20-22  near:100,-200  in:chat  from:name  item:cobblestone
+Attach 	Anhängen: 
+Attach coordinates	Koordinaten anhängen
+Attach screenshots	Screenshots anhängen
+Attach sketches	Skizzen anhängen
+CHAPTERS	KAPITEL
+Clear	Leeren
+Click a chat to insert a link to it	Klick auf einen Chat, um einen Link darauf einzufügen
+Click to select – newest first	Klicken zum Auswählen – neueste zuerst
+Create	Erstellen
+Delete?	Löschen?
+EXPLORER	EXPLORER
+GLOBAL PINS	GLOBALE PINS
+HERE	HIER
+Heading	Überschrift
+Heading (new chapter)	Überschrift (neues Kapitel)
+Headings become chapters here. Pin notes to keep them at hand – pins in global folders show up everywhere.	Überschriften werden hier zu Kapiteln. Hefte Notizen an, um sie griffbereit zu haben – Pins in globalen Ordnern erscheinen überall.
+ITEMS & MOBS	GEGENSTÄNDE & MOBS
+Inside “	In „
+Link a chat	Chat verlinken
+Link a chat…	Chat verlinken…
+Local	Lokal
+Make it a global folder	Zum globalen Ordner machen
+New sketch	Neue Skizze
+No chat open	Kein Chat offen
+No notes yet – write the first one below.	Noch keine Notizen – schreib die erste unten.
+No screenshots yet.	Noch keine Screenshots.
+No sketches yet – start a new one.	Noch keine Skizzen – fang eine neue an.
+No worlds or servers found.	Keine Welten oder Server gefunden.
+Normal note	Normale Notiz
+Nothing found. Search looks at text, #tags and coordinates.	Nichts gefunden. Die Suche schaut in Text, #Tags und Koordinaten.
+Only for one world or server	Nur für eine Welt oder einen Server
+Pick a chat on the left or start a new one.	Wähle links einen Chat oder fang einen neuen an.
+Pin	Anheften
+Remove coordinates	Koordinaten entfernen
+SCREENSHOT	SCREENSHOT
+SKETCH	SKIZZE
+Saved as files in config/meep/notes	Als Dateien in config/meep/notes gespeichert
+Screenshots…	Screenshots…
+Sketch…	Skizze…
+TABLE	TABELLE
+Table…	Tabelle…
+Trash	Papierkorb
+Unpin	Lösen
+Visible everywhere	Überall sichtbar
+choose rows and columns	Zeilen und Spalten wählen
+draw something or pick a sketch	zeichne etwas oder wähle eine Skizze
+or start with “# ”	oder mit „# “ beginnen
+pick a folder and chat	Ordner und Chat wählen
+pick one or more	einen oder mehrere wählen
+rows × columns	Zeilen × Spalten
+ACTIONS	AKTIONEN
+Chat-style notes, folders, tags and sketches – for each world and server.	Notizen im Chat-Stil, Ordner, Tags und Skizzen – für jede Welt und jeden Server.
+Click again to delete	Zum Löschen noch mal klicken
+Favorite	Favorit
+Fit	Einpassen
+Gallery	Galerie
+Hide time & place stamp	Zeit- & Ortsstempel ausblenden
+INFO	INFO
+LIBRARY	BIBLIOTHEK
+Loading…	Lädt…
+Newest	Neueste
+Notes	Notizen
+Notes are coming next	Notizen kommen als Nächstes
+Oldest	Älteste
+Open / close	Öffnen / schließen
+Open screenshots	Screenshots öffnen
+PLACES	ORTE
+Save name	Name speichern
+Search place, biome, date…	Ort, Biom, Datum durchsuchen…
+Show time & place stamp	Zeit- & Ortsstempel zeigen
+Your screenshots are already here, with time and place.	Deine Screenshots sind schon hier, mit Zeit und Ort.
+0 min	0 Min.
+Back to game	Zurück zum Spiel
+CONNECTED TO	VERBUNDEN MIT
+Quit game – disconnects and closes Minecraft	Spiel beenden – trennt die Verbindung und schließt Minecraft
+Quit game – saves the world and closes Minecraft	Spiel beenden – speichert die Welt und schließt Minecraft
+SINGLEPLAYER	EINZELSPIELER
+Save & quit to title	Speichern & zum Titel
+Show 	Zeigen: 
+THIS SESSION	DIESE SITZUNG
+Your time	Deine Zeit
+server info	Serverinfo
+session stats	Sitzungswerte
+world info	Weltinfo
+ more	 mehr
+Applying packs · 	Pakete werden angewendet · 
+Keep playing – all set	Spiel weiter – alles bereit
+Reload failed	Neu laden fehlgeschlagen
+Reloading resources	Ressourcen werden neu geladen
+Resources reloaded	Ressourcen neu geladen
+Switched back to working packs	Zurück zu funktionierenden Paketen gewechselt
+Add	Hinzufügen
+All categories	Alle Kategorien
+Click here, then press a key to find what it's bound to	Hier klicken und dann eine Taste drücken, um zu sehen, womit sie belegt ist
+Click to pick another key	Klicken, um eine andere Taste zu wählen
+Filter	Filter
+Not bound	Nicht belegt
+Press a key…	Drück eine Taste…
+Press any key or mouse button…	Drück eine beliebige Taste oder Maustaste…
+Reset tab	Tab zurücksetzen
+SIGNED IN AS	ANGEMELDET ALS
+Apply changes	Änderungen übernehmen
+Field of view	Sichtfeld
+Home	Start
+How much of the world you see at once	Wie viel von der Welt du auf einmal siehst
+Lock	Sperren
+CALM BY DESIGN	CALM BY DESIGN
+Esc to go back	Esc zum Zurückgehen
+ sketch	 Skizze
+ stroke	 Strich
+ strokes	 Striche
+Blank	Leer
+Clear all?	Alles löschen?
+Dots	Punkte
+Draw with the mouse · P pen · M marker · L line · A arrow · R rect · O circle · T text · E eraser · Ctrl+Z undo	Mit der Maus zeichnen · P Stift · M Marker · L Linie · A Pfeil · R Rechteck · O Kreis · T Text · E Radierer · Strg+Z rückgängig
+Grid	Raster
+PRESS ANY KEY TO START	BELIEBIGE TASTE ZUM STARTEN
+ITEM	GEGENSTAND
+Items	Gegenstände
+Loading your statistics…	Deine Statistiken werden geladen…
+MOB	MOB
+Mobs	Mobs
+Nothing yet	Noch nichts
+ mods	 Mods
+1. Open microsoft.com/link in a private window	1. Öffne microsoft.com/link in einem privaten Fenster
+2. Enter this code, sign in with the account to add:	2. Gib diesen Code ein und melde dich mit dem hinzuzufügenden Konto an:
+Accounts	Konten
+Add Microsoft account	Microsoft-Konto hinzufügen
+Add a Microsoft account	Ein Microsoft-Konto hinzufügen
+CONTINUE PLAYING	WEITERSPIELEN
+Code copied – paste it with Ctrl+V	Code kopiert – mit Strg+V einfügen
+Enter to save · Esc to cancel · leave empty to use your account name	Enter speichern · Esc abbrechen · leer lassen für deinen Kontonamen
+Fr	Fr
+GET STARTED	LOS GEHT'S
+Join	Beitreten
+Microsoft signs you in with the account your browser already uses – that is usually the one you are playing with. 	Microsoft meldet dich mit dem Konto an, das dein Browser schon nutzt – meist ist das das, mit dem du spielst. 
+Mo	Mo
+Open Wrapped	Wrapped öffnen
+Open in normal window instead	Stattdessen im normalen Fenster öffnen
+Open private window	Privates Fenster öffnen
+Pick a world or a server	Wähle eine Welt oder einen Server
+Play	Spielen
+Quit game	Spiel beenden
+SETTINGS	EINSTELLUNGEN
+Sa	Sa
+Su	So
+Switch account	Konto wechseln
+TODAY	HEUTE
+Th	Do
+To add a different account, sign in inside a private browser window. We open one for you in the next step.	Um ein anderes Konto hinzuzufügen, melde dich in einem privaten Browserfenster an. Wir öffnen dir im nächsten Schritt eins.
+Tu	Di
+We	Mi
+Welcome back,	Willkommen zurück,
+Your 	Dein 
+recap is ready	Rückblick ist fertig
+ · click to change	 · klicken zum Ändern
+Calm by design. A few quick settings before you start – you can change all of them later.	Calm by design. Ein paar schnelle Einstellungen vor dem Start – du kannst alle später ändern.
+Enter to continue	Enter zum Weitermachen
+Let's go	Los geht's
+Music & Sounds	Musik & Geräusche
+Not available on this system	Auf diesem System nicht verfügbar
+Text, contrast and motion	Text, Kontrast und Bewegung
+Volume and sound mix	Lautstärke und Klangmischung
+Welcome to 	Willkommen bei 
+ played this year	 dieses Jahr gespielt
+ world	 Welt
+ worlds	 Welten
+Backups folder	Backup-Ordner
+Copy folder name	Ordnername kopieren
+Delete now	Jetzt löschen
+Delete world	Welt löschen
+Delete…	Löschen…
+Edit world	Welt bearbeiten
+Keep	Behalten
+Loading worlds…	Welten werden geladen…
+Make backup	Backup erstellen
+More options	Weitere Optionen
+New world	Neue Welt
+No worlds match “	Keine Welt passt zu „
+Open world folder	Weltordner öffnen
+Optimize, export …	Optimieren, exportieren …
+Playtime 	Spielzeit 
+Really delete this world?	Diese Welt wirklich löschen?
+Removes the world and its folder for good.	Entfernt die Welt und ihren Ordner endgültig.
+Reset icon	Symbol zurücksetzen
+Saved world	Gespeicherte Welt
+This can't be undone – the folder is gone for good.	Das lässt sich nicht rückgängig machen – der Ordner ist endgültig weg.
+Uses next screenshot	Nutzt den nächsten Screenshot

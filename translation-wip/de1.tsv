@@ -1,0 +1,139 @@
+ · saved to Meep Notes	 · in Meep Notes gespeichert
+ – see latest.log	 – siehe latest.log
+You died at 	Gestorben bei 
+ new message	 neue Nachricht
+ new messages	 neue Nachrichten
+ result	 Treffer
+ results	 Treffer
+ · Esc to close	 · Esc zum Schließen
+All	Alle
+Copy coordinates	Koordinaten kopieren
+Copy message	Nachricht kopieren
+Hide messages like this	Solche Nachrichten ausblenden
+Jump to message	Zur Nachricht springen
+Mentions	Erwähnungen
+Messages hidden	Nachrichten ausgeblendet
+No messages yet	Noch keine Nachrichten
+No player messages	Keine Spielernachrichten
+No server messages	Keine Servernachrichten
+Nobody mentioned you yet	Dich hat noch niemand erwähnt
+Players	Spieler
+Save coordinates to Meep Notes	Koordinaten in Meep Notes speichern
+Saved to Meep Notes	In Meep Notes gespeichert
+Search chat · Esc to close	Chat durchsuchen · Esc zum Schließen
+Search the whole chat history…	Den ganzen Chatverlauf durchsuchen…
+Server	Server
+Undo in Settings › MeepOS › Chat	Rückgängig unter Einstellungen › MeepOS › Chat
+ blocks	 Blöcke
+ down	 runter
+ is ready	 ist fertig
+ line	 Zeile
+ lines	 Zeilen
+ only	 nur
+ up	 hoch
+Done!	Fertig!
+False	Falsch
+Game folder	Spielordner
+Key binds	Tastenbelegung
+None	Keine
+OPEN	OFFEN
+Singleplayer world	Einzelspielerwelt
+Stopped 	Gestoppt 
+True	Wahr
+You're not in a world right now.	Du bist gerade in keiner Welt.
+Hidden	Ausgeblendet
+Pasted 	Eingefügt 
+ durability left	 Haltbarkeit übrig
+ durability left · repair it or change this in Settings › MeepOS › Tools	 Haltbarkeit übrig · reparier es oder ändere das unter Einstellungen › MeepOS › Tools
+ durability left – armor can't be locked, take it off to keep it	 Haltbarkeit übrig – Rüstung kann nicht gesperrt werden, zieh sie aus, um sie zu behalten
+ is almost broken	 ist fast kaputt
+ is protected	 ist geschützt
+ · it is locked now so it won't break	 · es ist jetzt gesperrt, damit es nicht kaputtgeht
+Copying failed (	Kopieren fehlgeschlagen (
+Copying failed: 	Kopieren fehlgeschlagen: 
+Copying images isn't supported here.	Bilder kopieren wird hier nicht unterstützt.
+Copying took too long.	Kopieren hat zu lange gedauert.
+Untitled	Unbenannt
+Caps the frame rate. A limit around your monitor's refresh rate saves power and keeps the GPU cooler.	Begrenzt die Bildrate. Ein Limit um die Bildwiederholrate deines Monitors spart Strom und hält die Grafikkarte kühler.
+Correctly layers glass, water, clouds and particles. Looks best, costs a lot of GPU.	Stellt Glas, Wasser, Wolken und Partikel richtig übereinander dar. Sieht am besten aus, kostet viel Grafikleistung.
+Darkens the edges of the screen slightly.	Dunkelt die Bildschirmränder leicht ab.
+Fills the whole screen. Fullscreen can run slightly smoother than a window.	Füllt den ganzen Bildschirm. Vollbild kann etwas flüssiger laufen als ein Fenster.
+Glides menu lists smoothly instead of jumping a fixed step per mouse wheel notch. Works in all Meep menus.	Lässt Menülisten weich gleiten, statt pro Mausrad-Raste einen festen Schritt zu springen. Gilt in allen Meep-Menüs.
+High performance impact	Hoher Leistungsbedarf
+How far around you rain and snow are drawn.	Wie weit um dich herum Regen und Schnee gezeichnet werden.
+How far away mobs and items are drawn. Lower helps in areas with many entities.	Wie weit Mobs und Gegenstände gezeichnet werden. Weniger hilft in Gegenden mit vielen Entities.
+How far away mobs move, crops grow and redstone runs. Mostly costs CPU.	Wie weit entfernt sich Mobs bewegen, Pflanzen wachsen und Redstone läuft. Kostet vor allem CPU.
+How far clouds are drawn. Large values cost GPU time.	Wie weit Wolken gezeichnet werden. Große Werte kosten Grafikleistung.
+How long new chunks take to fade in. Off makes them appear instantly.	Wie lange neue Chunks zum Einblenden brauchen. Aus lässt sie sofort erscheinen.
+How long the glide takes. Low feels snappy, high feels soft and floaty.	Wie lange das Gleiten dauert. Niedrig fühlt sich direkt an, hoch weich und schwebend.
+How many chunks around you are drawn. The biggest single effect on FPS and memory.	Wie viele Chunks um dich herum gezeichnet werden. Der größte einzelne Einfluss auf FPS und Arbeitsspeicher.
+How many particles you see (smoke, potions, explosions). Lower helps a lot in busy fights and farms.	Wie viele Partikel du siehst (Rauch, Tränke, Explosionen). Weniger hilft sehr bei vollen Kämpfen und Farmen.
+How much the background is blurred behind menus. Only matters while a menu is open.	Wie stark der Hintergrund hinter Menüs verschwimmt. Zählt nur, solange ein Menü offen ist.
+How smoothly grass, water and leaf colors blend between biomes. Bigger values make chunks load slower.	Wie weich Gras-, Wasser- und Laubfarben zwischen Biomen ineinander übergehen. Größere Werte lassen Chunks langsamer laden.
+How textures are smoothed at an angle. Anisotropic is sharpest but costs a little GPU.	Wie Texturen im Winkel geglättet werden. Anisotrop ist am schärfsten, kostet aber etwas Grafikleistung.
+How wide your view is. Higher values show more of the world at once, which means a bit more to draw.	Wie weit dein Sichtfeld ist. Höhere Werte zeigen mehr von der Welt auf einmal, es gibt also etwas mehr zu zeichnen.
+Low performance impact	Geringer Leistungsbedarf
+Lowers the frame rate while the game is minimized or you're AFK, to save power.	Senkt die Bildrate, solange das Spiel minimiert ist oder du AFK bist, um Strom zu sparen.
+Makes dark areas brighter. Only changes how things look.	Macht dunkle Bereiche heller. Ändert nur das Aussehen.
+Medium performance impact	Mittlerer Leistungsbedarf
+Needs a restart	Neustart nötig
+No performance impact	Kein Leistungsbedarf
+Off, flat (fast) or 3D (fancy) clouds.	Keine, flache (schnell) oder 3D-Wolken (schön).
+See-through leaves look nicer, solid leaves are faster in big forests.	Durchsichtiges Laub sieht schöner aus, festes Laub ist in großen Wäldern schneller.
+Sets many quality options at once. Fast is quickest, Fabulous looks best but is the heaviest.	Stellt viele Qualitätsoptionen auf einmal ein. Schnell ist am flottesten, Fabelhaft sieht am besten aus, ist aber am schwersten.
+Shows a small icon while the world is saving.	Zeigt ein kleines Symbol, während die Welt gespeichert wird.
+Shows your attack cooldown at the crosshair or next to the hotbar.	Zeigt die Angriffsabklingzeit am Fadenkreuz oder neben der Schnellleiste.
+Size of menus, the hotbar and text. Applied when you let go of the slider.	Größe von Menüs, Schnellleiste und Text. Wird übernommen, wenn du den Regler loslässt.
+Small round shadows under mobs and items.	Kleine runde Schatten unter Mobs und Gegenständen.
+Smooths distant textures so they don't flicker. Changing it reloads textures.	Glättet entfernte Texturen, damit sie nicht flimmern. Ändern lädt die Texturen neu.
+Soft shadows in corners and under blocks. Looks much nicer for very little cost.	Weiche Schatten in Ecken und unter Blöcken. Sieht viel schöner aus und kostet sehr wenig.
+Strength of anisotropic filtering. Only active when texture filtering is set to Anisotropic.	Stärke der anisotropen Filterung. Nur aktiv, wenn die Texturfilterung auf Anisotrop steht.
+Syncs frames to your monitor to stop screen tearing. Can add a little input delay.	Synchronisiert Bilder mit deinem Monitor gegen Bildrisse. Kann etwas Eingabeverzögerung bringen.
+When block changes show up. Nearby updates are instant but can cause small stutters.	Wann Blockänderungen sichtbar werden. Updates in der Nähe sind sofort da, können aber kleine Ruckler verursachen.
+Which graphics backend Minecraft uses. Only applies after a restart.	Welches Grafik-Backend Minecraft nutzt. Wirkt erst nach einem Neustart.
+ min	 Min.
+A short break helps · Meep reminder	Eine kurze Pause hilft · Meep-Erinnerung
+Look at something far away for 20 seconds	Schau 20 Sekunden lang auf etwas weit Entferntes
+Rest your eyes	Gönn deinen Augen eine Pause
+Stand up and stretch	Steh auf und streck dich
+Stay hydrated · Meep reminder	Trink genug · Meep-Erinnerung
+Time for a sip of water	Zeit für einen Schluck Wasser
+Your reminder	Deine Erinnerung
+A screenshot with that name already exists.	Es gibt schon einen Screenshot mit diesem Namen.
+Couldn't delete: 	Löschen fehlgeschlagen: 
+Couldn't read the image.	Das Bild konnte nicht gelesen werden.
+Couldn't rename: 	Umbenennen fehlgeschlagen: 
+The name can't be empty.	Der Name darf nicht leer sein.
+Unknown place	Unbekannter Ort
+Sketch	Skizze
+Advancement made	Fortschritt erzielt
+Challenge complete!	Aufgabe erfüllt!
+Goal reached	Ziel erreicht
+ new recipes unlocked	 neue Rezepte freigeschaltet
+Check your recipe book	Schau in dein Rezeptbuch
+New recipe unlocked	Neues Rezept freigeschaltet
+About · Realms, servers and friends	Über · Realms, Server und Freunde
+About · The people and projects behind Minecraft	Über · Die Menschen und Projekte hinter Minecraft
+About · What Minecraft sends to Mojang	Über · Was Minecraft an Mojang sendet
+Also send the optional data marked below.	Auch die unten markierten optionalen Daten senden.
+Credits & attribution	Mitwirkende & Quellen
+Every event Minecraft has sent is saved here.	Jedes Ereignis, das Minecraft gesendet hat, wird hier gespeichert.
+Online	Online
+Open-source licenses	Open-Source-Lizenzen
+Opens minecraft.net	Öffnet minecraft.net
+Opens the Microsoft privacy statement	Öffnet die Microsoft-Datenschutzerklärung
+Opens the attribution page on minecraft.net.	Öffnet die Quellenseite auf minecraft.net.
+Opens the folder with the data sent so far	Öffnet den Ordner mit den bisher gesendeten Daten
+Opens the license page on minecraft.net.	Öffnet die Lizenzseite auf minecraft.net.
+Optional data	Optionale Daten
+Plays the end credits. Press Esc to leave them.	Spielt den Abspann ab. Mit Esc verlässt du ihn.
+Press Esc or the back arrow to return to About.	Drück Esc oder den Zurück-Pfeil, um zu „Über“ zurückzukehren.
+Search all settings	Alle Einstellungen durchsuchen
+Telemetry data	Telemetriedaten
+Tell Mojang what you think.	Sag Mojang deine Meinung.
+The end credits with everyone who made Minecraft	Der Abspann mit allen, die Minecraft gemacht haben
+Third-party content used in Minecraft	In Minecraft verwendete Inhalte Dritter
+What Microsoft does with this data.	Was Microsoft mit diesen Daten macht.
+ALMOST DONE	FAST GESCHAFFT
+Advancements	Fortschritte
+DONE	ERLEDIGT

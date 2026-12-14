@@ -1,0 +1,15 @@
+{
+  "meep.options.smoothScroll": "Smooth Scrolling",
+  "meep.options.smoothScrollStrength": "Smoothness",
+  "meep.options.panelOpacity": "Panel opacity",
+  "meep.options.uiSoundVolume": "Menu sound volume",
+  "meep.options.vibeVolume": "Vibe volume",
+  "key.category.meepos.main": "MeepOS",
+  "key.meepos.console": "Meep Console",
+  "key.meepos.notes": "Meep Notes",
+  "meep.options.displayMode": "Display mode",
+  "meep.options.reminder": "Interval",
+  "meep.options.durabilityAt": "Durability limit",
+  "meep.options.f3Anim": "F3 open/close animation",
+  "meep.options.reconnectSeconds": "Countdown"
+}

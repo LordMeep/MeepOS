@@ -1,0 +1,236 @@
+A line that does nothing (for an empty block).	Eine Zeile, die nichts tut (für einen leeren Block).
+A macro is a saved script you run by its name. Typing the name puts it on a card at the top right – press ▶ there to play it. 	Ein Makro ist ein gespeichertes Skript, das du über seinen Namen startest. Tippst du den Namen, landet es als Karte oben rechts – drück dort ▶, um es abzuspielen. 
+A name that starts with _ only exists in the world or on the server you're in right now.	Ein Name mit _ am Anfang gibt es nur in der Welt oder auf dem Server, auf dem du gerade bist.
+A position moved by some blocks. Also written as pos.offset(dx, dy, dz).	Eine Position, um einige Blöcke verschoben. Auch als pos.offset(dx, dy, dz) schreibbar.
+A sound and a message above the hotbar.	Ein Geräusch und eine Nachricht über der Schnellleiste.
+Add to, subtract from, multiply or divide a variable in place.	Eine Variable direkt erhöhen, verringern, multiplizieren oder teilen.
+Also .level, .held, .slot, .free, .yaw, .pitch, .facing and .name.	Außerdem .level, .held, .slot, .free, .yaw, .pitch, .facing und .name.
+Any calculation, with + - * / % ^ and brackets. The result appears right below – click it to copy.	Jede Rechnung, mit + - * / % ^ und Klammern. Das Ergebnis erscheint direkt darunter – klick es an, um es zu kopieren.
+Ask the game. [pos] means optional – without it, your own position is used.	Frag das Spiel. [pos] heißt optional – ohne wird deine eigene Position benutzt.
+Big item counts are split into boxes, stacks and the rest.	Große Mengen werden in Kisten, Stacks und Rest aufgeteilt.
+Blocks and loops	Blöcke und Schleifen
+Change a value	Einen Wert ändern
+Click once, or hold for some seconds.	Einmal klicken oder ein paar Sekunden halten.
+Commands	Befehle
+Comments	Kommentare
+Compare	Vergleichen
+Compare two values – gives True or False. Combine with and, or, not.	Zwei Werte vergleichen – ergibt True oder False. Kombinierbar mit and, or, not.
+Convert	Umrechnen
+Convert any position, also variables.	Jede Position umrechnen, auch Variablen.
+Distance between two positions, in blocks.	Abstand zwischen zwei Positionen, in Blöcken.
+End the script from inside.	Das Skript von innen beenden.
+Every input runs as its own script in the background – the game and the console keep running while it waits.	Jede Eingabe läuft als eigenes Skript im Hintergrund – Spiel und Konsole laufen weiter, während es wartet.
+Everything after # is ignored – handy in macros.	Alles nach # wird ignoriert – praktisch in Makros.
+Functions	Funktionen
+Get info	Infos abfragen
+How many items or letters.	Wie viele Elemente oder Buchstaben.
+It waits until you close the menu, then runs. Afterwards you can restart, close or delete it right on the card.	Es wartet, bis du das Menü schließt, und läuft dann. Danach kannst du es direkt auf der Karte neu starten, schließen oder löschen.
+List all macros. macro show <name> and macro del <name> show or delete one.	Alle Makros auflisten. macro show <name> und macro del <name> zeigen oder löschen eines.
+List running scripts, stop one or all of them. Ctrl + C stops all.	Laufende Skripte auflisten, eines oder alle stoppen. Strg + C stoppt alle.
+Lists	Listen
+Look at a position.	Auf eine Position schauen.
+Make a position from numbers.	Eine Position aus Zahlen machen.
+Math	Mathe
+Minecraft amounts: stacks are 64, sb is a shulker box (1728), dc a double chest (3456). 	Minecraft-Mengen: ein Stack sind 64, sb ist eine Shulkerkiste (1728), dc eine Doppeltruhe (3456). 
+Nether coordinates → Overworld (× 8).	Nether-Koordinaten → Oberwelt (× 8).
+Numbers to loop over.	Zahlen zum Durchlaufen.
+Only run the indented lines when the condition is true.	Die eingerückten Zeilen nur ausführen, wenn die Bedingung wahr ist.
+Only this world	Nur diese Welt
+Open the console with Ctrl + K – in a world or in any menu. Type a line and press Enter: it runs right away and the result shows below. 	Öffne die Konsole mit Strg + K – in einer Welt oder in jedem Menü. Tipp eine Zeile und drück Enter: Sie läuft sofort und das Ergebnis steht darunter. 
+Overworld coordinates → Nether (÷ 8).	Oberwelt-Koordinaten → Nether (÷ 8).
+Pause this script. Only the script waits, not the game.	Dieses Skript pausieren. Nur das Skript wartet, nicht das Spiel.
+Pick a hotbar slot 1–9.	Einen Schnellleisten-Platz 1–9 wählen.
+Positions know their dimension. Many functions take a position and use where you are if you leave it out.	Positionen kennen ihre Dimension. Viele Funktionen nehmen eine Position und nutzen deinen Standort, wenn du sie weglässt.
+Repeat as long as the condition is true. break leaves the loop, continue skips to the next round.	Wiederholen, solange die Bedingung wahr ist. break verlässt die Schleife, continue springt zur nächsten Runde.
+Repeat for every number in range(…) or every item of a list.	Für jede Zahl in range(…) oder jedes Element einer Liste wiederholen.
+Results of comparisons, and "nothing".	Ergebnisse von Vergleichen und „nichts“.
+Round down, round up, without sign, square root.	Abrunden, aufrunden, ohne Vorzeichen, Quadratwurzel.
+Round, optionally to some decimal places.	Runden, optional auf einige Nachkommastellen.
+Run a macro	Ein Makro starten
+Runs in the background and fires every time the condition becomes true, until you stop it.	Läuft im Hintergrund und löst jedes Mal aus, wenn die Bedingung wahr wird, bis du es stoppst.
+Save the indented lines below as a macro. Empty line saves it.	Die eingerückten Zeilen darunter als Makro speichern. Eine Leerzeile speichert es.
+Scripts	Skripte
+Seconds left on a timer, or None.	Verbleibende Sekunden eines Timers oder None.
+Seconds since 1970, seconds since the game started, and the real time as HH:MM.	Sekunden seit 1970, Sekunden seit Spielstart und die echte Uhrzeit als HH:MM.
+Several values in one. Loop over them with for, count them with len.	Mehrere Werte in einem. Mit for durchlaufen, mit len zählen.
+Show values. Colors: red, green, yellow, blue, purple, pink, cyan, gray, white, orange.	Werte anzeigen. Farben: red, green, yellow, blue, purple, pink, cyan, gray, white, orange.
+Small helpers that work like in Python.	Kleine Helfer, die wie in Python funktionieren.
+Smallest, biggest, total.	Kleinster, größter Wert, Summe.
+Store a value under a name and use the name later. Variables are saved and stay after a restart.	Einen Wert unter einem Namen speichern und den Namen später nutzen. Variablen werden gespeichert und bleiben nach einem Neustart.
+Text	Text
+Text goes in quotes.	Text kommt in Anführungszeichen.
+The basics	Die Grundlagen
+The block you're looking at.	Der Block, auf den du schaust.
+True if you carry this item.	True, wenn du diesen Gegenstand dabeihast.
+Turn a value into text, a whole number or a decimal.	Einen Wert in Text, eine ganze Zahl oder eine Kommazahl umwandeln.
+Turn an amount into stacks, sb or dc – or a position into the Nether or Overworld.	Eine Menge in Stacks, sb oder dc umrechnen – oder eine Position in den Nether oder die Oberwelt.
+Turn to a direction or an exact angle.	Sich in eine Richtung oder einen genauen Winkel drehen.
+Type its name – it appears top right, ready to start.	Tipp seinen Namen – es erscheint oben rechts, bereit zum Starten.
+Typed at the start of a line, without brackets.	Am Zeilenanfang getippt, ohne Klammern.
+Units	Einheiten
+Up and Down bring back earlier lines, Tab completes, Ctrl + Space shows suggestions, Ctrl + C stops running scripts.	Hoch und Runter holen frühere Zeilen zurück, Tab ergänzt, Strg + Leertaste zeigt Vorschläge, Strg + C stoppt laufende Skripte.
+Walk for some seconds. Also me.jump(), me.sneak(s), me.sprint(s), me.drop().	Ein paar Sekunden laufen. Außerdem me.jump(), me.sneak(s), me.sprint(s), me.drop().
+Whether you carry an item, and how many.	Ob du einen Gegenstand dabeihast, und wie viele.
+Works like Python: end the first line with a colon, indent the lines below with 4 spaces, and press Enter on an empty line to run the whole block.	Wie in Python: Beende die erste Zeile mit einem Doppelpunkt, rück die Zeilen darunter mit 4 Leerzeichen ein und drück Enter in einer leeren Zeile, um den ganzen Block auszuführen.
+You (me)	Du (me)
+Your position right now (x, y, z and dimension). x, y, z and dim alone give the parts.	Deine aktuelle Position (x, y, z und Dimension). x, y, z und dim allein geben die Teile.
+me, my and player all mean you. Reading works everywhere – actions only in singleplayer, and they wait until no menu is open.	me, my und player meinen alle dich. Lesen geht überall – Aktionen nur im Einzelspieler, und sie warten, bis kein Menü offen ist.
+  The old value stays.	  Der alte Wert bleibt.
+All 	Alle 
+All saved variables and their values. Click a value to change it.	Alle gespeicherten Variablen und ihre Werte. Klick auf einen Wert, um ihn zu ändern.
+Click New macro, or type  macro name:  in the console with the lines indented below.	Klick auf „Neues Makro“ oder tippe  macro name:  in die Konsole, mit den Zeilen eingerückt darunter.
+Click New variable, or type  stacks = 27 * 64  in the console.  _home = here  only exists in this world.	Klick auf „Neue Variable“ oder tippe  stacks = 27 * 64  in die Konsole.  _home = here  gibt es nur in dieser Welt.
+Click Try to put an example into the console.	Klick auf „Testen“, um ein Beispiel in die Konsole zu legen.
+Click the bin again to delete 	Klick noch mal auf den Mülleimer zum Löschen: 
+Edit	Bearbeiten
+Enter save · Esc cancel	Enter speichern · Esc abbrechen
+Everything you can type into the console, with examples	Alles, was du in die Konsole tippen kannst, mit Beispielen
+Global 	Global 
+NAME	NAME
+Name, then the value: anything you'd type in the console, e.g. 3 stacks, "text" or here.	Name, dann der Wert: alles, was du in die Konsole tippen würdest, z. B. 3 stacks, "text" oder here.
+New macro	Neues Makro
+New variable	Neue Variable
+No errors	Keine Fehler
+No macro matches "	Kein Makro passt zu „
+No macros yet.	Noch keine Makros.
+No variable matches.	Keine Variable passt.
+No variables yet.	Noch keine Variablen.
+Not valid yet: 	Noch nicht gültig: 
+Nothing matches "	Nichts passt zu „
+ON THIS PAGE	AUF DIESER SEITE
+Run	Ausführen
+Save	Speichern
+Saved scripts you start by name. Click one to see or edit its code.	Gespeicherte Skripte, die du per Namen startest. Klick eines an, um den Code zu sehen oder zu bearbeiten.
+Search commands, getters, functions	Befehle, Getter, Funktionen durchsuchen
+Search macros	Makros durchsuchen
+Search variables	Variablen durchsuchen
+Singleplayer only	Nur Einzelspieler
+Sure?	Sicher?
+TYPE	TYP
+Tab indent · Ctrl + S save · Esc cancel	Tab einrücken · Strg + S speichern · Esc abbrechen
+This world 	Diese Welt 
+Try	Testen
+VALUE	WERT
+Valid: 	Gültig: 
+WHERE	WO
+ scripts running	 Skripte laufen
+ · Ctrl+C stops	 · Strg+C stoppt
+1 script running	1 Skript läuft
+Close	Schließen
+Complete	Ergänzen
+Ctrl	Strg
+History	Verlauf
+Space	Leertaste
+Suggest	Vorschlagen
+ changed	 geändert
+ on	 an
+A small starter chest at spawn	Eine kleine Startkiste am Spawn
+Add or reorder data packs for this world	Datenpakete für diese Welt hinzufügen oder sortieren
+Allow cheats	Cheats erlauben
+Bonus chest	Bonustruhe
+Cheats	Cheats
+Commands like /gamemode and /tp	Befehle wie /gamemode und /tp
+Create a notes folder for this world	Einen Notizordner für diese Welt anlegen
+Creating…	Wird erstellt…
+Customize	Anpassen
+Default	Standard
+Defaults	Standards
+Game	Spiel
+Game mode	Spielmodus
+Gather, craft and survive. You can respawn.	Sammeln, herstellen und überleben. Du kannst wiederbelebt werden.
+Generate structures	Bauwerke generieren
+Hard difficulty and only one life.	Schwere Schwierigkeit und nur ein Leben.
+Leave empty for a random seed. Words work too.	Leer lassen für einen zufälligen Seed. Wörter gehen auch.
+Meep Notes folder	Meep-Notes-Ordner
+Notes folder	Notizordner
+Off	Aus
+On	An
+Open the vanilla screen instead	Stattdessen den Vanilla-Bildschirm öffnen
+Player	Spieler
+Seed	Seed
+Structures	Bauwerke
+Try upcoming features before they release	Kommende Funktionen vor dem Release ausprobieren
+Unlimited blocks, flying, no damage.	Unbegrenzte Blöcke, Fliegen, kein Schaden.
+Villages, temples, cities …	Dörfer, Tempel, Städte …
+World type	Welttyp
+folder: 	Ordner: 
+Auto-reconnect in 	Automatisch neu verbinden in 
+Back to servers	Zurück zu den Servern
+Couldn't connect to 	Keine Verbindung zu 
+REASON	GRUND
+Reconnect	Neu verbinden
+Server status 	Serverstatus 
+Session 	Sitzung 
+Stop	Stopp
+Try again	Erneut versuchen
+You were disconnected from 	Du wurdest getrennt von 
+ biome	 Biom
+ biomes	 Biome
+ block	 Block
+ presets	 Voreinstellungen
+ tall	 hoch
+ to 	 bis 
+Apply code	Code übernehmen
+Browse presets	Voreinstellungen durchsehen
+Double-click a preset to use it right away.	Doppelklick auf eine Voreinstellung übernimmt sie direkt.
+LAYERS	SCHICHTEN
+No biome matches.	Kein Biom passt.
+No layers – the world will be empty void.	Keine Schichten – die Welt wird leer sein.
+No presets available.	Keine Voreinstellungen verfügbar.
+PRESET CODE	VOREINSTELLUNGS-CODE
+Presets	Voreinstellungen
+Share this code or paste one from a friend.	Teile diesen Code oder füg einen von Freunden ein.
+Top to bottom	Von oben nach unten
+ days ago	 Tagen
+ hour ago	 Stunde
+ hours ago	 Stunden
+ min ago	 Min.
+2 hours ago	vor 2 Stunden
+3 days ago	vor 3 Tagen
+5 min ago	vor 5 Min.
+Good afternoon	Guten Tag
+Good evening	Guten Abend
+Good morning	Guten Morgen
+Late night session	Späte Runde
+just now	gerade eben
+  ·  by 	  ·  von 
+ABOUT	ÜBER
+CONTRIBUTORS	MITWIRKENDE
+Configure	Einstellen
+Ctrl F	Strg F
+DETAILS	DETAILS
+Get update	Update holen
+INCLUDES  	ENTHÄLT  
+Issues	Probleme
+Open mods folder	Mod-Ordner öffnen
+Pick a mod on the left.	Wähle links eine Mod.
+REQUIRED BY	BENÖTIGT VON
+REQUIRES	BENÖTIGT
+Select	Auswählen
+Show file	Datei zeigen
+Source	Quellcode
+This mod has no description.	Diese Mod hat keine Beschreibung.
+UPDATE	UPDATE
+UPDATE AVAILABLE	UPDATE VERFÜGBAR
+Website	Webseite
+by 	von 
+ online	 online
+ server saved	 Server gespeichert
+ servers saved	 Server gespeichert
+Add server	Server hinzufügen
+Changes are saved to your server list.	Änderungen werden in deiner Serverliste gespeichert.
+Connect	Verbinden
+Copy address	Adresse kopieren
+Delete server	Server löschen
+Direct connect	Direkt verbinden
+Disabled	Deaktiviert
+Edit server	Server bearbeiten
+Enabled	Aktiviert
+Incompatible	Inkompatibel
+Join a server once without saving it.	Einmal einem Server beitreten, ohne ihn zu speichern.
+Join server	Server beitreten
+LAN · 	LAN · 
+Live preview	Live-Vorschau
+Move earlier	Nach vorne
+Move later	Nach hinten
+No address yet	Noch keine Adresse

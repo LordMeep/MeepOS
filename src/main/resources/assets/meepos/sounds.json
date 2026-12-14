@@ -1,0 +1,114 @@
+{
+  "ui.hover": {
+    "sounds": [
+      {
+        "name": "meepos:ui/hover",
+        "stream": false
+      }
+    ]
+  },
+  "ui.click": {
+    "sounds": [
+      {
+        "name": "meepos:ui/click",
+        "stream": false
+      }
+    ]
+  },
+  "vibe.rain": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/rain",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.fire": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/fire",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.forest": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/forest",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.ocean": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/ocean",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.night": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/night",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.snow": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/snow",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.classical.1": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/classical",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.classical": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/classical",
+        "stream": true
+      }
+    ]
+  },
+  "ui.start": {
+    "sounds": [
+      {
+        "name": "meepos:ui/start",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.classical.2": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/classical2",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.classical.3": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/classical3",
+        "stream": true
+      }
+    ]
+  },
+  "vibe.lofi": {
+    "sounds": [
+      {
+        "name": "meepos:vibe/lofi",
+        "stream": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "meepos",
+  "version": "${version}",
+  "name": "MeepOS",
+  "description": "A calmer, modern way to use Minecraft: new menus, notes, sketches and screenshots, all in one clean interface. Free, no shop, no cosmetics.",
+  "authors": ["LordMeep"],
+  "license": "LGPL-3.0-only",
+  "icon": "assets/meepos/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.lordmeep.meep.MeepOS"]
+  },
+  "mixins": ["meepos.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  },
+  "suggests": {
+    "blockwrapped": "*"
+  }
+}

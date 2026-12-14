@@ -1,0 +1,35 @@
+MeepOS
+Copyright (C) 2026 LordMeep
+
+MeepOS is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License as published by the Free
+Software Foundation, version 3 (see LGPL-3.0.txt, which builds on GPL-3.0.txt).
+
+MeepOS is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+
+The name "MeepOS" and the MeepOS logo are not covered by this license and may
+not be used for modified versions without permission.
+
+Made with AI
+------------
+MeepOS was written with the help of AI. Every idea, screen and detail was
+planned, tested and fine-tuned by LordMeep over more than 60 builds.
+
+Sounds, music and art
+---------------------
+All sounds and music were generated for MeepOS. The classical pieces are
+public-domain compositions, synthesized for MeepOS; no third-party recordings
+are used. Icons, logo and interface are drawn by MeepOS itself.
+
+Third-party fonts (SIL Open Font License 1.1, see the OFL-*.txt files)
+-----------------------------------------------------------------------
+Inter           Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+JetBrains Mono  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Space Grotesk   Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+Built with Fabric Loader and Fabric API (Apache License 2.0).
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG
+OR MICROSOFT.
