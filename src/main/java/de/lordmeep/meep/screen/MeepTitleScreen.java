@@ -126,10 +126,12 @@ public final class MeepTitleScreen extends MeepScreen {
     // ---------- Kalender unter der Uhr
 
     private final de.lordmeep.meep.ui.CalendarView.State cal = new de.lordmeep.meep.ui.CalendarView.State();
+    /** Uhrzeit-Rad, das gerade gezogen wird ('h'/'m', 0 = keins) */
+    private char calDrag;
+    private double calDragAcc;
 
     {
         fields.put("cal:f:title", cal.title);
-        fields.put("cal:f:time", cal.time);
     }
 
     private void openCalendar(boolean open) {
@@ -144,7 +146,7 @@ public final class MeepTitleScreen extends MeepScreen {
 
     @Override
     protected java.util.Collection<de.lordmeep.meep.ui.TextField> visibleFields() {
-        return cal.open && cal.form ? java.util.List.of(cal.title, cal.time) : java.util.List.of();
+        return cal.open && cal.form ? java.util.List.of(cal.title) : java.util.List.of();
     }
 
     private static final OverlayCanvas CAL_LAYER = new OverlayCanvas("calendar");
@@ -192,6 +194,13 @@ public final class MeepTitleScreen extends MeepScreen {
             figTravel = 0;
             return;
         }
+        if (hit != null && (hit.id().equals("cal:wh:h") || hit.id().equals("cal:wh:m"))) {
+            // Uhrzeit-Rad greifen: Ziehen dreht es
+            focus(null);
+            calDrag = hit.id().charAt(7);
+            calDragAcc = 0;
+            return;
+        }
         if (hit != null && hit.id().equals("vibe:slider")) {
             draggingVibe = true;
             setVibeVolumeAt(vy);
@@ -213,11 +222,29 @@ public final class MeepTitleScreen extends MeepScreen {
             setVibeVolumeAt(event.y() * (frame.vh / height));
             return true;
         }
+        if (calDrag != 0) {
+            calDragAcc -= dy * (frame.vh / Math.max(1, height));
+            double row = de.lordmeep.meep.ui.CalendarView.ROW * 0.8;
+            while (calDragAcc >= row) {
+                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, 1);
+                calDragAcc -= row;
+            }
+            while (calDragAcc <= -row) {
+                de.lordmeep.meep.ui.CalendarView.step(cal, calDrag, -1);
+                calDragAcc += row;
+            }
+            markDirty();
+            return true;
+        }
         return super.mouseDragged(event, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (calDrag != 0) {
+            calDrag = 0;
+            return true;
+        }
         if (figDrag) {
             figDrag = false;
             if (figure != null) figure.release();
@@ -434,6 +461,12 @@ public final class MeepTitleScreen extends MeepScreen {
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
         activity();
+        if (cal.open && sy != 0 && frame.hover != null && frame.hover.startsWith("cal:wh:")) {
+            // Mausrad über einem Uhrzeit-Rad: drehen (runter = weiter)
+            de.lordmeep.meep.ui.CalendarView.step(cal, frame.hover.charAt(7), sy < 0 ? 1 : -1);
+            markDirty();
+            return true;
+        }
         if (cal.open && sy != 0) {
             // Mausrad über dem Kalender: Monate blättern
             double vx = x * (frame.vw / Math.max(1, width)), vy = y * (frame.vh / Math.max(1, height));
@@ -449,6 +482,7 @@ public final class MeepTitleScreen extends MeepScreen {
 
     @Override
     protected boolean extraAnimating(long now) {
+        if (cal.open && de.lordmeep.meep.ui.CalendarView.tick(cal, now)) return true;
         return layoutMoving || accountsOpen && de.lordmeep.meep.data.Accounts.flow() != null || super.extraAnimating(now);
     }
 
@@ -581,7 +615,7 @@ public final class MeepTitleScreen extends MeepScreen {
     public boolean keyPressed(KeyEvent event) {
         activity();
         if (splashInput()) return true;
-        if (cal.open && focusedField != null && (focusedField == cal.title || focusedField == cal.time)) {
+        if (cal.open && focusedField != null && focusedField == cal.title) {
             if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
                 focus(null);
                 onAction("cal:save");

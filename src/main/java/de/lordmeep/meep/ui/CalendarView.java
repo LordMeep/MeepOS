@@ -33,7 +33,13 @@ public final class CalendarView {
         public boolean form;
         public Calendar.Event editing;
         public final TextField title = new TextField("", "e.g. Dentist, raid at 8 pm …", 60);
-        public final TextField time = new TextField("", "14:30", 8);
+        /** Uhrzeit aus den Rädern: Stunde 0–23, Minute 0–59 */
+        public int hour = 9, min;
+        /** Räder: Versatz in Zeilen, der weich auf 0 zurückläuft (Animation nach einem Schritt) */
+        public float hourOff, minOff;
+        long animAt;
+        /** Tag, an dem das Formular geöffnet wurde (zum Verschieben auf einen anderen Tag) */
+        public LocalDate formDay;
         public boolean allDay;
         public int before, nag, repeat;
         /** Speichern versucht, aber etwas fehlt */
@@ -43,7 +49,7 @@ public final class CalendarView {
 
         public String key() {
             return open + "|" + month + "|" + today + "|" + day + "|" + form + "|" + allDay + before + nag + repeat + tried + "|" + version + "|"
-                    + title.text + "|" + time.text + "|" + Calendar.all().size() + Calendar.ringing().size();
+                     + title.text + "|" + hour + ":" + min + "|" + Math.round(hourOff * 100) + "," + Math.round(minOff * 100) + "|" + formDay + "|" + Calendar.all().size() + Calendar.ringing().size();
         }
     }
 
@@ -151,7 +157,7 @@ public final class CalendarView {
             fy += 46;
         }
         Font hint = Fonts.inter(Fonts.REGULAR, 12);
-        String ht = s.day == null ? "Click a day to plan something" : "";
+        String ht = s.day == null ? "Click a day to plan something" : s.form ? "Click another day to change the date" : "";
         if (!ht.isEmpty()) u.textMid(ht, x + CAL_W / 2 - u.width(ht, hint) / 2, fy + 12, hint, c(MUTED));
     }
 
@@ -165,7 +171,11 @@ public final class CalendarView {
         String title = s.day.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US));
         long diff = java.time.temporal.ChronoUnit.DAYS.between(s.today, s.day);
         String rel = diff == 0 ? "Today" : diff == 1 ? "Tomorrow" : diff == -1 ? "Yesterday" : diff > 0 ? "In " + diff + " days" : (-diff) + " days ago";
-        if (s.form) rel = s.editing == null ? "New reminder" : "Edit reminder";
+        if (s.form) {
+            rel = s.editing == null ? "New reminder" : "Edit reminder";
+            if (s.editing != null && s.formDay != null && !s.formDay.equals(s.day))
+                rel = "Moving from " + s.formDay.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US));
+        }
         u.text(title, x + pad, y + 16, Fonts.inter(Fonts.SEMIBOLD, 15), c(TEXT_BRIGHT));
         u.text(rel, x + pad, y + 38, Fonts.inter(Fonts.MEDIUM, 12), c(s.form ? lighten(a.c1()) : MUTED));
         float cp = u.hp("cal:dayclose");
@@ -233,7 +243,7 @@ public final class CalendarView {
     private static double formHeight(Ui u, State s, double iw) {
         double h = 66;
         h += 20 + 40 + 14; // Was
-        h += 20 + 40 + (timeInvalid(s) ? 20 : 0) + 14; // Wann
+        h += 20 + WHEEL_H + 14; // Wann
         h += 20 + chipsHeight(u, s.allDay ? BEFORE_L[1] : BEFORE_L[0], iw) + 14;
         h += 20 + chipsHeight(u, NAG_L, iw) + (s.nag > 0 ? 20 : 0) + 14;
         h += 20 + chipsHeight(u, REPEAT_L, iw) + 18;
@@ -241,9 +251,6 @@ public final class CalendarView {
         return h;
     }
 
-    static boolean timeInvalid(State s) {
-        return !s.allDay && s.tried && Calendar.parseTime(s.time.text) < 0;
-    }
 
     private static void form(Ui u, State s, double x, double y, double w, double bottom, boolean hits) {
         Theme.Accent a = Theme.accent();
@@ -253,19 +260,9 @@ public final class CalendarView {
         if (s.tried && s.title.text.isBlank()) u.strokeRr(x, y + 20, w, 40, 12, c(0xff7b7b, 0.8f));
         y += 20 + 40 + 14;
         label(u, "WHEN", x, y, lf);
-        if (!s.allDay) {
-            u.textField("cal:f:time", x, y + 20, 110, 40, s.time, ff, null, 0, 14);
-            if (timeInvalid(s)) u.strokeRr(x, y + 20, 110, 40, 12, c(0xff7b7b, 0.8f));
-        } else {
-            u.rr(x, y + 20, 110, 40, 12, c(0xffffff, 0.03f));
-            u.textMid("—", x + 14, y + 40, ff, c(DIM));
-        }
-        chip(u, "cal:allday", "All day", x + 120, y + 27, 0, s.allDay, hits);
-        y += 20 + 40;
-        if (timeInvalid(s)) {
-            u.text("Type a time like 14:30 or 9 pm", x, y + 4, Fonts.inter(Fonts.REGULAR, 11.5f), c(0xff9b9b));
-            y += 20;
-        }
+        wheel(u, s, x, y + 20, hits);
+        chip(u, "cal:allday", "All day", x + WHEEL_W + 10, y + 20 + WHEEL_H / 2 - 14, 0, s.allDay, hits);
+        y += 20 + WHEEL_H;
         y += 14;
         label(u, "REMIND ME", x, y, lf);
         int[] bv = s.allDay ? BEFORE[1] : BEFORE[0];
@@ -301,6 +298,101 @@ public final class CalendarView {
         if (sp > 0) u.rr(sx, by, bw, 40, 12, c(0xffffff, 0.08f * sp));
         u.textMid("Save", sx + bw / 2 - u.width("Save", bf) / 2, by + 20, bf, c(a.onAccent()));
         if (hits) u.hit("cal:save", sx, by, bw, 40, 12);
+    }
+
+    // ------------------------------------------------------------------ Uhrzeit-Räder
+
+    public static final double WHEEL_W = 200, WHEEL_H = 96, ROW = 30;
+
+    /** Zwei Räder (Stunde 1–12, Minute) wie beim Handy-Wecker, rechts AM/PM. Ganztägig: ausgegraut, Klick schaltet zurück. */
+    private static void wheel(Ui u, State s, double x, double y, boolean hits) {
+        Theme.Accent a = Theme.accent();
+        boolean off = s.allDay;
+        float on = off ? 0.35f : 1f;
+        float hp = off ? u.hp("cal:timeon") : 0;
+        double w = WHEEL_W, h = WHEEL_H, cy = y + h / 2;
+        u.rr(x, y, w, h, 12, c(0xffffff, 0.035f + 0.04f * hp));
+        u.strokeRr(x, y, w, h, 12, c(0xffffff, 0.08f));
+        // Auswahlband in der Mitte
+        u.rr(x + 6, cy - 17, 136, 34, 10, c(a.c1(), off ? 0.05f : 0.14f));
+        java.awt.Shape clip = u.g.getClip();
+        u.g.clip(new java.awt.geom.RoundRectangle2D.Double(x, y, w, h, 24, 24));
+        int h12 = s.hour % 12 == 0 ? 12 : s.hour % 12;
+        double hx = x + 42, mx = x + 106;
+        for (int i = -2; i <= 2; i++) {
+            String hv = Integer.toString(Math.floorMod(h12 - 1 + i, 12) + 1);
+            String mv = String.format(Locale.ROOT, "%02d", Math.floorMod(s.min + i, 60));
+            wheelCell(u, hv, hx, cy + (i + s.hourOff) * ROW, i + s.hourOff, on, u.hp(i < 0 ? "cal:wh:h:up" : "cal:wh:h:dn") * (i == 0 ? 0 : 1));
+            wheelCell(u, mv, mx, cy + (i + s.minOff) * ROW, i + s.minOff, on, u.hp(i < 0 ? "cal:wh:m:up" : "cal:wh:m:dn") * (i == 0 ? 0 : 1));
+        }
+        u.g.setClip(clip);
+        Font colon = Fonts.inter(Fonts.BOLD, 20);
+        u.textMid(":", x + 74 - u.width(":", colon) / 2, cy - 2, colon, c(TEXT_BRIGHT, 0.8f * on));
+        // AM / PM untereinander, klar getrennt
+        double px = x + 148, pw = w - 148 - 8;
+        boolean pm = s.hour >= 12;
+        ampm(u, "cal:ampm:am", "AM", px, cy - 31, pw, !pm, on, hits && !off);
+        ampm(u, "cal:ampm:pm", "PM", px, cy + 3, pw, pm, on, hits && !off);
+        if (!hits) return;
+        if (off) {
+            u.hit("cal:timeon", x, y, w, h, 12);
+            return;
+        }
+        // Spalten: Mitte zum Ziehen, darüber/darunter klicken = ein Schritt; Mausrad über der ganzen Spalte
+        for (String col : new String[] {"h", "m"}) {
+            double cx = col.equals("h") ? hx : mx;
+            u.hit("cal:wh:" + col + ":up", cx - 28, y, 56, cy - 17 - y, 8);
+            u.hit("cal:wh:" + col, cx - 28, cy - 17, 56, 34, 8);
+            u.hit("cal:wh:" + col + ":dn", cx - 28, cy + 17, 56, y + h - cy - 17, 8);
+        }
+    }
+
+    private static void wheelCell(Ui u, String t, double cx, double cy, double dist, float on, float hover) {
+        double d = Math.min(2, Math.abs(dist));
+        float size = (float) (22 - Math.min(1, d) * 6);
+        Font f = Fonts.inter(d < 0.5 ? Fonts.BOLD : Fonts.MEDIUM, size);
+        float alpha = (float) Math.max(0, 1 - d * 0.62) + 0.2f * hover;
+        u.textMid(t, cx - u.width(t, f) / 2, cy, f, c(d < 0.5 ? TEXT_BRIGHT : SOFT, Math.min(1f, alpha) * on));
+    }
+
+    private static void ampm(Ui u, String id, String label, double x, double y, double w, boolean sel, float on, boolean hits) {
+        Theme.Accent a = Theme.accent();
+        Font f = Fonts.inter(Fonts.BOLD, 12);
+        float p = u.hp(id);
+        u.rr(x, y, w, 28, 9, sel ? c(a.c1(), (0.30f + 0.08f * p) * on) : c(0xffffff, (0.04f + 0.06f * p) * on));
+        if (sel) u.strokeRr(x, y, w, 28, 9, c(lighten(a.c1()), 0.7f * on));
+        u.textMid(label, x + w / 2 - u.width(label, f) / 2, y + 14, f, c(sel ? TEXT_BRIGHT : MUTED, on));
+        if (hits) u.hit(id, x, y, w, 28, 9);
+    }
+
+    /** Ein Rad um delta Schritte drehen ('h' = Stunde, 'm' = Minute). */
+    public static void step(State s, char col, int delta) {
+        if (s.allDay) {
+            s.allDay = false;
+            s.before = 0;
+        }
+        if (col == 'h') {
+            boolean pm = s.hour >= 12;
+            s.hour = Math.floorMod(s.hour % 12 + delta, 12) + (pm ? 12 : 0);
+            s.hourOff = Math.max(-2.5f, Math.min(2.5f, s.hourOff + delta));
+        } else {
+            s.min = Math.floorMod(s.min + delta, 60);
+            s.minOff = Math.max(-2.5f, Math.min(2.5f, s.minOff + delta));
+        }
+        s.version++;
+    }
+
+    /** Räder weich einrasten lassen. true = bewegt sich noch. */
+    public static boolean tick(State s, long now) {
+        long dt = Math.min(50, Math.max(0, now - s.animAt));
+        s.animAt = now;
+        if (s.hourOff == 0 && s.minOff == 0) return false;
+        float k = (float) Math.exp(-dt / 60.0);
+        s.hourOff *= k;
+        s.minOff *= k;
+        if (Math.abs(s.hourOff) < 0.01f) s.hourOff = 0;
+        if (Math.abs(s.minOff) < 0.01f) s.minOff = 0;
+        return true;
     }
 
     private static void label(Ui u, String t, double x, double y, Font f) {
@@ -389,6 +481,10 @@ public final class CalendarView {
                 s.allDay = !s.allDay;
                 s.before = 0;
             }
+            case "timeon" -> {
+                s.allDay = false;
+                s.before = 0;
+            }
             case "save" -> save(s);
             case "delete" -> {
                 if (s.editing != null) Calendar.remove(s.editing);
@@ -398,7 +494,11 @@ public final class CalendarView {
             default -> {
                 if (r.startsWith("day:")) {
                     LocalDate d = LocalDate.parse(r.substring(4));
-                    if (d.equals(s.day) && !s.form) s.day = null;
+                    if (s.form) {
+                        // Formular offen: nur den Tag wechseln, Eingaben bleiben (verschiebt beim Speichern)
+                        s.day = d;
+                        if (!YearMonth.from(d).equals(s.month)) s.month = YearMonth.from(d);
+                    } else if (d.equals(s.day)) s.day = null;
                     else {
                         s.day = d;
                         s.form = false;
@@ -413,6 +513,11 @@ public final class CalendarView {
                 } else if (r.startsWith("stop:")) {
                     Calendar.Event e = Calendar.find(r.substring(5));
                     if (e != null) Calendar.stop(e);
+                } else if (r.startsWith("wh:")) {
+                    if (r.endsWith(":up")) step(s, r.charAt(3), -1);
+                    else if (r.endsWith(":dn")) step(s, r.charAt(3), 1);
+                } else if (r.startsWith("ampm:")) {
+                    s.hour = s.hour % 12 + (r.endsWith("pm") ? 12 : 0);
                 } else if (r.startsWith("before:")) s.before = Integer.parseInt(r.substring(7));
                 else if (r.startsWith("nag:")) s.nag = Integer.parseInt(r.substring(4));
                 else if (r.startsWith("repeat:")) s.repeat = Integer.parseInt(r.substring(7));
@@ -426,10 +531,14 @@ public final class CalendarView {
         s.form = true;
         s.tried = false;
         s.editing = e;
+        s.formDay = s.day;
+        s.hourOff = s.minOff = 0;
         if (e != null) {
             s.title.setText(e.title);
             s.allDay = e.allDay();
-            s.time.setText(e.allDay() ? "" : e.timeText());
+            int m = e.allDay() ? 9 * 60 : e.minute;
+            s.hour = m / 60;
+            s.min = m % 60;
             s.before = e.before;
             s.nag = e.nag;
             s.repeat = e.repeat;
@@ -438,7 +547,8 @@ public final class CalendarView {
             s.allDay = false;
             java.time.LocalTime now = java.time.LocalTime.now();
             int def = s.day != null && s.day.equals(LocalDate.now()) ? Math.min(23, now.getHour() + 1) * 60 : 9 * 60;
-            s.time.setText(String.format(Locale.ROOT, "%02d:%02d", def / 60, def % 60));
+            s.hour = def / 60;
+            s.min = def % 60;
             s.before = 0;
             s.nag = 0;
             s.repeat = 0;
@@ -448,8 +558,8 @@ public final class CalendarView {
     private static void save(State s) {
         s.tried = true;
         String t = s.title.text.strip();
-        int minute = s.allDay ? -1 : Calendar.parseTime(s.time.text);
-        if (t.isEmpty() || (!s.allDay && minute < 0) || s.day == null) return;
+        int minute = s.allDay ? -1 : s.hour * 60 + s.min;
+        if (t.isEmpty() || s.day == null) return;
         if (s.editing != null && Calendar.all().contains(s.editing)) {
             Calendar.Event e = s.editing;
             e.title = t;
@@ -457,7 +567,8 @@ public final class CalendarView {
             e.before = s.before;
             e.nag = s.nag;
             e.repeat = s.repeat;
-            if (e.repeat == 0) e.date = s.day;
+            // auf einen anderen Tag gelegt: dorthin verschieben (bei Wiederholungen beginnt die Reihe dann dort)
+            if (e.repeat == 0 || !s.day.equals(s.formDay)) e.date = s.day;
             Calendar.update(e);
         } else Calendar.add(t, s.day, minute, s.before, s.repeat, s.nag);
         s.form = false;
