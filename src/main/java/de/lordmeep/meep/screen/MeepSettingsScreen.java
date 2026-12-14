@@ -585,13 +585,16 @@ public class MeepSettingsScreen extends MeepScreen {
                 addVanillaLink(mc, "about.credits", "options.credits_and_attribution", "Credits & attribution", "The people behind Minecraft · licenses");
                 out.add(mc);
                 Section community = new Section("Community");
-                community.rows.add(link("community.modrinth", "MeepOS on Modrinth", "Updates, changelog and reviews",
-                        "Opens the MeepOS page on Modrinth, where new versions come out.", () -> openCommunity(de.lordmeep.meep.MeepOS.MODRINTH_URL)));
-                community.rows.add(link("community.discord", "Discord", "Chat with other players and get help",
-                        "Opens an invite to the MeepOS Discord server.", () -> openCommunity(de.lordmeep.meep.MeepOS.DISCORD_URL)));
                 community.rows.add(link("community.feedback", "Send feedback", "Tell me what you like, what's broken or what's missing",
                         "Opens a short form. You decide whether your name and your mod list are included.",
                         () -> minecraft.gui.setScreen(new MeepFeedbackScreen(this))));
+                community.rows.add(link("community.discord", "Discord", "Chat with other players and get help",
+                        "Opens an invite to the MeepOS Discord server.", () -> openCommunity(de.lordmeep.meep.MeepOS.DISCORD_URL)));
+                community.rows.add(link("community.modrinth", "MeepOS on Modrinth", "Updates, changelog and reviews",
+                        "Opens the MeepOS page on Modrinth, where new versions come out.", () -> openCommunity(de.lordmeep.meep.MeepOS.MODRINTH_URL)));
+                community.rows.add(link("community.github", "Source code on GitHub", "MeepOS is open source · LGPL-3.0",
+                        "Opens the MeepOS repository on GitHub. Read the code, report bugs or follow every change.",
+                        () -> openCommunity(de.lordmeep.meep.MeepOS.GITHUB_URL)));
                 community.rows.add(link("community.licenses", "Licenses & credits", "How MeepOS is made · license, fonts, sounds",
                         "MeepOS' license (LGPL-3.0), a note on how it is made, and credits for fonts and sounds.",
                         () -> minecraft.gui.setScreen(MeepAboutPageScreen.licenses(this))));

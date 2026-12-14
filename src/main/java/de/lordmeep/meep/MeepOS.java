@@ -186,6 +186,7 @@ public final class MeepOS implements ClientModInitializer {
     /** Debug-Ausgabe, nur im Entwicklermodus. */
     /** Links für Settings › About › Community – leer = „Coming soon“. */
     public static final String MODRINTH_URL = "";
+    public static final String GITHUB_URL = "https://github.com/LordMeep/MeepOS";
     public static final String DISCORD_URL = "https://discord.com/invite/yN6YUmFx4h";
     public static final String SUPPORT_URL = "https://buymeacoffee.com/lordmeep";
     /** Ziel für das Feedback-Formular (eigene Zwischenstation, z. B. Cloudflare Worker) – leer = Senden noch aus. */
