@@ -441,6 +441,9 @@ public abstract class MeepScreen extends Screen {
             sideFrom = Double.NaN;
         }
         shellLast = 0;
+        // (Wieder-)Öffnen: kein Überblenden innerhalb des Screens vom alten, längst veralteten Bild (z. B. Settings zeigte
+        // vor dem Abstecher in die Console noch „MeepOS“) – den Wechsel deckt schon die Überblendung zwischen den Screens ab
+        lastTransitionKey = null;
         dirty = true;
     }
 
