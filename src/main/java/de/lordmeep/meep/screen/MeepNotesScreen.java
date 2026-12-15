@@ -96,6 +96,15 @@ public class MeepNotesScreen extends MeepScreen {
         return (float) ((1 - k) * (0.55 + 0.45 * Math.cos(k * Math.PI * 4)));
     }
 
+    /**
+     * Wechsel zwischen Bereichen (Notizen, Screenshots, Skizzen), Filtern, Notiz-Kanälen, Skizzen und der
+     * Einzelansicht blendet weich über – wie in den Einstellungen und in Meepedia. Tippen und Scrollen nicht.
+     */
+    @Override
+    protected String transitionKey() {
+        return section + "|" + filter + "|" + (viewIndex >= 0) + "|" + (channel == null ? "" : channel.key()) + "|" + (skEdit == null ? "" : skEdit.id);
+    }
+
     @Override
     protected boolean extraAnimating(long now) {
         boolean waiting = false;

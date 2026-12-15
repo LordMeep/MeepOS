@@ -620,8 +620,15 @@ public abstract class MeepScreen extends Screen {
         net.minecraft.world.item.ItemStack cached = STACKS.get(id);
         if (cached != null) return cached;
         try {
-            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(id));
+            // „minecraft:potion#minecraft:strength“: Flasche mit Trank (eigene Farbe)
+            int hash = id.indexOf('#');
+            String itemId = hash < 0 ? id : id.substring(0, hash);
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(itemId));
             net.minecraft.world.item.ItemStack st = item.map(net.minecraft.world.item.ItemStack::new).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+            if (hash >= 0 && !st.isEmpty()) {
+                var potion = net.minecraft.core.registries.BuiltInRegistries.POTION.get(net.minecraft.resources.Identifier.parse(id.substring(hash + 1)));
+                if (potion.isPresent()) st.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(potion.get()));
+            }
             STACKS.put(id, st);
             return st;
         } catch (Exception e) {
@@ -634,6 +641,8 @@ public abstract class MeepScreen extends Screen {
 
     /** Flache Textur eines Items/Blocks (für das Hauptmenü, wo Item-Modelle noch nicht gehen). */
     private static Identifier flatTexture(String id) {
+        int hash = id.indexOf('#');
+        if (hash >= 0) id = id.substring(0, hash);
         return FLAT.computeIfAbsent(id, k -> {
             try {
                 Identifier i = Identifier.parse(k);
