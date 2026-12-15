@@ -404,7 +404,7 @@ public final class MeepTitleScreen extends MeepScreen {
         else {
             double edge = TitleView.SIDE_RAIL + (TitleView.SIDE_FULL - TitleView.SIDE_RAIL) * sideP;
             // im Ruhemodus zählt die Maus nicht mehr als „auf der Leiste“ (z. B. auf dem zweiten Bildschirm)
-            boolean inside = !idle && ((mouseVX >= 0 && mouseVX < edge) || accountsOpen);
+            boolean inside = !idle && ((mouseVX >= 0 && mouseVX < edge && !blocksHoverBelow(mouseVX, mouseVY)) || accountsOpen);
             if (inside) {
                 leaveStart = -1;
                 if (hoverStart < 0) hoverStart = now;
@@ -419,7 +419,8 @@ public final class MeepTitleScreen extends MeepScreen {
         if (!MeepConfig.compactCards) cardsOpen = true;
         else {
             double top = frame.vh - 36 - TitleView.cardsHeight(cardsP) - 10;
-            boolean inside = !idle && mouseVY >= top && mouseVX >= TitleView.contentX(sideP) - 10;
+            // liegt der Kalender (oder ein Dialog) über den Karten, klappen sie nicht auf
+            boolean inside = !idle && mouseVY >= top && mouseVX >= TitleView.contentX(sideP) - 10 && !blocksHoverBelow(mouseVX, mouseVY);
             if (inside) {
                 cLeaveStart = -1;
                 if (cHoverStart < 0) cHoverStart = now;
