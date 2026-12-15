@@ -654,7 +654,9 @@ public abstract class MeepScreen extends Screen {
             boolean scissor = false;
             if (it.clip() != null && !it.clip().intersects(r)) continue;
             float kk = (float) (it.size() * s / 16.0);
-            boolean big = flat == null && kk > 1.05f;
+            // jedes nicht genau 16 GUI-Einheiten große Icon selbst rendern lassen: vergrößert UND verkleinert. Sonst skaliert
+            // das Spiel sein vorgerendertes 16er-Bild – unscharf, und am Rand blutet manchmal das Nachbar-Icon als Linie hinein
+            boolean big = flat == null && Math.abs(kk - 1f) > 0.03f;
             if (big || it.clip() != null && !it.clip().contains(r)) {
                 // vergrößerte Items immer auf ihr eigenes Feld begrenzen: das Spiel rendert sie in ein eigenes Bild, dessen
                 // Rand sonst manchmal eine feine farbige Linie (Reste eines anderen Items) zeigt
@@ -666,8 +668,12 @@ public abstract class MeepScreen extends Screen {
             g.pose().pushMatrix();
             float k = (float) (it.size() * s / 16.0);
             // vergrößerte echte Items: nicht hochskalieren, sondern in Icongröße rendern lassen (gerade Breite, damit es mittig sitzt)
-            int sharpW = flat == null && k > 1.05f ? Math.max(18, Math.round(16 * k / 2f) * 2) : 0;
-            if (sharpW > 0) g.pose().translate((float) ((it.x() + it.size() / 2) * s) - 8f, (float) ((it.y() + it.size() / 2) * s) - 8f);
+            int sharpW = big ? Math.max(8, Math.round(16 * k / 2f) * 2) : 0;
+            // auf ganze Bildschirm-Pixel runden (nicht auf GUI-Einheiten): so bleibt das Icon beim langsamen Scrollen
+            // fest an seiner Karte, die ebenfalls pixelgenau gezeichnet wird
+            double gs = Math.max(1, minecraft.getWindow().getGuiScale());
+            if (sharpW > 0) g.pose().translate((float) (Math.round((it.x() + it.size() / 2) * s * gs) / gs) - 8f, (float) (Math.round((it.y() + it.size() / 2) * s * gs) / gs) - 8f);
+            else if (flat == null) g.pose().translate((float) (Math.round(it.x() * s * gs) / gs), (float) (Math.round(it.y() * s * gs) / gs));
             else {
                 g.pose().translate((float) (it.x() * s), (float) (it.y() * s));
                 g.pose().scale(k, k);
