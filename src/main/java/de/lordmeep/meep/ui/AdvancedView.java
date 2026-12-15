@@ -27,9 +27,14 @@ public final class AdvancedView {
 
     /** Hintergrund, Kopf mit Zurück-Button + Brotkrumen. Liefert {x, width, top}. */
     public static double[] page(Ui u, String crumb, String title, String subtitle) {
+        return page(u, crumb, title, subtitle, MAX_W, 48);
+    }
+
+    /** Wie oben, aber breiter (maxW) und mit eigenem Rand links/rechts (z. B. Meepedia: viel Inhalt in der Mitte) */
+    public static double[] page(Ui u, String crumb, String title, String subtitle, double maxW, double margin) {
         double vw = u.f.vw, vh = u.f.vh;
         u.rr(0, 0, vw, vh, 0, c(0x05070b, 0.8f));
-        double w = Math.min(MAX_W, vw - 96), x = (vw - w) / 2;
+        double w = Math.min(maxW, vw - 2 * margin), x = (vw - w) / 2;
 
         float bp = u.hp("back");
         u.rr(x, 28, 40, 40, 20, c(0xffffff, 0.06f + 0.06f * bp));
