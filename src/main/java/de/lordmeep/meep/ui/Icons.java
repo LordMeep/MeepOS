@@ -111,6 +111,8 @@ public final class Icons {
         DEFS.put("speaker-off", new String[]{"M4 9h4l5-4v14l-5-4H4z", "M16.5 9.5l5 5M21.5 9.5l-5 5"});
         DEFS.put("folder-plus", new String[]{"M3 7Q3 5 5 5h4l2 2h8Q21 7 21 9v8Q21 19 19 19H5Q3 19 3 17z", "M12 10v6M9 13h6"});
         DEFS.put("message", new String[]{"M4 5h16v11H9l-5 4z"});
+        DEFS.put("chat-off", new String[]{"M4 5h16v11H9l-5 4z", "M3 3l18 18"});
+        DEFS.put("flag", new String[]{"M5 21V4h12l-2 4 2 4H5"});
         DEFS.put("pin-note", new String[]{"M12 17v5M8 3h8l-1 6 3 3H6l3-3z"});
         DEFS.put("pencil", new String[]{"M4 20h4L19 9l-4-4L4 16v4"});
         DEFS.put("send", new String[]{"M4 12l16-8-6 16-2-6z"});

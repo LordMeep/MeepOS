@@ -416,7 +416,7 @@ public final class ModernChat {
         try {
             int now = Minecraft.getInstance().gui.hud.getGuiTicks();
             long ms = (long) (now - msg.addedTime()) * 50L;
-            return LocalTime.now().minusNanos(ms * 1_000_000L).format(HM);
+            return de.lordmeep.meep.ui.Fmt.time(LocalTime.now().minusNanos(ms * 1_000_000L));
         } catch (Throwable t) {
             return null;
         }

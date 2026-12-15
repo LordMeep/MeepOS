@@ -34,7 +34,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 /** Meep-Hauptmenü (ersetzt den Titelbildschirm). */
 public final class MeepTitleScreen extends MeepScreen {
 
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm", Locale.US);
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("EEE, MMM d · ", Locale.US);
 
     private final long lastTicks; // Blockwrapped-Zeit am zuletzt gespielten Ort (einmal beim Öffnen gelesen)
     private final boolean wrapped = BlockwrappedBridge.installed();
@@ -116,7 +116,7 @@ public final class MeepTitleScreen extends MeepScreen {
 
     @Override
     protected String redrawKey() {
-        String key = LocalDateTime.now().format(CLOCK) + "|" + vibeMenuOpen() + MeepConfig.vibeVolume + MeepConfig.vibe + "|" + accountsOpen + addConfirm + (System.currentTimeMillis() - codeCopiedAt < 2200) + flowKey()
+        String key = LocalDateTime.now().format(CLOCK) + de.lordmeep.meep.ui.Fmt.time(LocalDateTime.now()) + "|" + vibeMenuOpen() + MeepConfig.vibeVolume + MeepConfig.vibe + "|" + accountsOpen + addConfirm + (System.currentTimeMillis() - codeCopiedAt < 2200) + flowKey()
                 + minecraft.getUser().getName() + "|" + Math.round(sideP * 300) + "|" + Math.round(calmP * 300) + "|" + Math.round(cardsP * 300) + "|" + cal.key();
         return editingName ? key + "|" + nameBuffer + "|" + caretOn() : key;
     }
@@ -468,12 +468,28 @@ public final class MeepTitleScreen extends MeepScreen {
         activity();
     }
 
+    /** Mausrad über den Uhrzeit-Rädern: gesammelte Drehung, letzter Schritt */
+    private double wheelAcc;
+    private long wheelLast, wheelStepAt;
+    private char wheelCol;
+
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
         activity();
         if (cal.open && sy != 0 && frame.hover != null && frame.hover.startsWith("cal:wh:")) {
-            // Mausrad über einem Uhrzeit-Rad: drehen (runter = weiter)
-            de.lordmeep.meep.ui.CalendarView.step(cal, frame.hover.charAt(7), sy < 0 ? 1 : -1);
+            // Mausrad über einem Uhrzeit-Rad: drehen (runter = weiter). Bruchteile (z. B. von Smooth-Scroll-Mods)
+            // zusammenzählen, nur ganze Rasten drehen, und nicht schneller als ~20 Schritte pro Sekunde
+            long now = System.currentTimeMillis();
+            char col = frame.hover.charAt(7);
+            if (now - wheelLast > 250 || Math.signum(sy) != Math.signum(wheelAcc) || col != wheelCol) wheelAcc = 0;
+            wheelCol = col;
+            wheelLast = now;
+            wheelAcc += sy;
+            if (Math.abs(wheelAcc) >= 0.99 && now - wheelStepAt >= 50) {
+                de.lordmeep.meep.ui.CalendarView.step(cal, col, wheelAcc < 0 ? 1 : -1);
+                wheelStepAt = now;
+                wheelAcc -= Math.signum(wheelAcc); // was in der Zwischenzeit nachkommt, verfällt – kein Nachdrehen
+            } else if (Math.abs(wheelAcc) >= 0.99) wheelAcc = Math.signum(wheelAcc) * 0.99;
             return true;
         }
         if (cal.open && sy != 0) {
@@ -737,7 +753,7 @@ public final class MeepTitleScreen extends MeepScreen {
         m.showPlayer = playerVisible();
         LocalDateTime now = LocalDateTime.now();
         m.greeting = Fmt.greeting(now.getHour());
-        m.clock = now.format(CLOCK);
+        m.clock = now.format(CLOCK) + de.lordmeep.meep.ui.Fmt.time(now);
         m.version = SharedConstants.getCurrentVersion().name();
         m.modCount = FabricLoader.getInstance().getAllMods().size();
         m.wrapped = wrapped;

@@ -16,6 +16,8 @@ public final class MeepConfig {
     /** Hauptmenü: Seitenleiste eingeklappt (nur Icons), klappt beim Drüberfahren auf. */
     public static boolean compactSidebar = true;
     public static boolean compactCards = true;
+    /** Uhrzeiten im 24-Stunden-Format statt AM/PM */
+    public static boolean clock24 = false;
     /** Für schwache Rechner: keine Partikel, keine Spielerfigur, kein Überblenden, Animationen mit 30 Bildern/s. */
     public static boolean lightweight = false;
     /** High quality: Menü-Animationen mit voller Bildrate, längere weiche Übergänge (für schnelle PCs). */
@@ -140,6 +142,7 @@ public final class MeepConfig {
             showPlayer = bool(m, "showPlayer", true);
             compactSidebar = bool(m, "compactSidebar", true);
             compactCards = bool(m, "compactCards", true);
+            clock24 = bool(m, "clock24", false);
             lightweight = bool(m, "lightweight", false);
             highQuality = bool(m, "highQuality", false);
             modernChat = bool(m, "modernChat", true);
@@ -242,6 +245,7 @@ public final class MeepConfig {
         m.put("showPlayer", showPlayer);
         m.put("compactSidebar", compactSidebar);
         m.put("compactCards", compactCards);
+        m.put("clock24", clock24);
         m.put("lightweight", lightweight);
         m.put("highQuality", highQuality);
         m.put("modernChat", modernChat);
@@ -305,6 +309,7 @@ public final class MeepConfig {
         showPlayer = true;
         compactSidebar = true;
         compactCards = true;
+        clock24 = false;
         lightweight = false;
         highQuality = false;
         calmMode = true;

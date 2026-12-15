@@ -105,7 +105,7 @@ public final class SketchView {
             u.strokeRr(cx, cy, cw, th, 12, c(p > 0 ? lighten(a.c1()) : 0xffffff, p > 0 ? 0.7f : 0.10f));
             Font nf = Fonts.inter(Fonts.SEMIBOLD, 13.5f);
             u.text(u.fit(k.name, nf, cw - 4), cx + 2, cy + th + 8, nf, c(TEXT_BRIGHT));
-            u.text(java.time.Instant.ofEpochMilli(k.modified).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy · HH:mm", java.util.Locale.ENGLISH))
+            u.text(java.time.Instant.ofEpochMilli(k.modified).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy · ", java.util.Locale.ENGLISH)) + Fmt.timeOf(k.modified)
                     + " · " + k.strokes.size() + (k.strokes.size() == 1 ? " stroke" : " strokes"), cx + 2, cy + th + 27, Fonts.inter(Fonts.REGULAR, 11.5f), c(DIM));
             hitIn(u, id, cx, cy, cw, cellH, view);
         }

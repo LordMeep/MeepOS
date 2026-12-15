@@ -96,7 +96,7 @@ public class MeepHudEditorScreen extends Screen {
     private Component[] scoreLines() {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         de.lordmeep.meep.data.MeepData.Counts today = de.lordmeep.meep.data.MeepData.todayOrNull();
-        String[] all = {"Hello, " + minecraft.getUser().getName(), "", "Time: " + now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")),
+        String[] all = {"Hello, " + minecraft.getUser().getName(), "", "Time: " + de.lordmeep.meep.ui.Fmt.time(now),
                 "Date: " + now.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.US)), " ",
                 "Played today: " + (today == null ? "0 min" : de.lordmeep.meep.ui.Fmt.duration(today.ticks)),
                 "Blocks today: " + (today == null ? 0 : today.mined), "FPS: " + minecraft.getFps(), "  ", "Minecraft " + net.minecraft.SharedConstants.getCurrentVersion().name(),

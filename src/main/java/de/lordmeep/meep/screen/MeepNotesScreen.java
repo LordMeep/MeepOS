@@ -1018,14 +1018,14 @@ public class MeepNotesScreen extends MeepScreen {
                 + collapsed.hashCode() + "|" + dlgOpen + dlgLocal + dlgTarget + dlgScroll + dlgName.text + dlgName.caret + (dlgName.focused && dlgName.caretVisible(System.currentTimeMillis())) + targets.size();
     }
 
-    private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm"), DMY = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm"), DMY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private static String when(long t) {
         var dt = java.time.Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault());
         LocalDate d = dt.toLocalDate(), today = LocalDate.now();
-        if (d.equals(today)) return "Today " + dt.format(HM);
-        if (d.equals(today.minusDays(1))) return "Yesterday " + dt.format(HM);
-        return dt.format(DMY);
+        if (d.equals(today)) return "Today " + de.lordmeep.meep.ui.Fmt.time(dt);
+        if (d.equals(today.minusDays(1))) return "Yesterday " + de.lordmeep.meep.ui.Fmt.time(dt);
+        return dt.format(DMY) + ", " + de.lordmeep.meep.ui.Fmt.time(dt);
     }
 
     private static String dimName(String dim) {

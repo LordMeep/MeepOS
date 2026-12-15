@@ -308,6 +308,9 @@ public final class MeepOS implements ClientModInitializer {
             if (screen.getClass() == net.minecraft.client.gui.screens.advancements.AdvancementsScreen.class) {
                 return new de.lordmeep.meep.screen.MeepAdvancementsScreen(((de.lordmeep.meep.mixin.AdvancementsScreenAccessor) screen).meep$lastScreen());
             }
+            if (screen.getClass() == net.minecraft.client.gui.screens.social.SocialInteractionsScreen.class) {
+                return new de.lordmeep.meep.screen.MeepSocialScreen(((de.lordmeep.meep.mixin.SocialScreenAccessor) screen).meep$lastScreen());
+            }
             if (screen.getClass() == net.minecraft.client.gui.screens.achievement.StatsScreen.class) {
                 return new de.lordmeep.meep.screen.MeepStatsScreen(((de.lordmeep.meep.mixin.StatsScreenAccessor) screen).meep$lastScreen());
             }

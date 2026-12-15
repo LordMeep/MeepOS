@@ -7,6 +7,22 @@ public final class Fmt {
 
     private Fmt() {}
 
+    /** Uhrzeit wie eingestellt: „5:22 PM“ oder (24h) „17:22“ */
+    public static String time(int hour, int minute) {
+        if (de.lordmeep.meep.data.MeepConfig.clock24) return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+        int h = hour % 12 == 0 ? 12 : hour % 12;
+        return String.format(Locale.ROOT, "%d:%02d %s", h, minute, hour >= 12 ? "PM" : "AM");
+    }
+
+    public static String time(java.time.temporal.TemporalAccessor t) {
+        return time(t.get(java.time.temporal.ChronoField.HOUR_OF_DAY), t.get(java.time.temporal.ChronoField.MINUTE_OF_HOUR));
+    }
+
+    /** Uhrzeit eines Zeitpunkts (Millisekunden) */
+    public static String timeOf(long millis) {
+        return time(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()));
+    }
+
     public static String num(long n) {
         return String.format(Locale.US, "%,d", n);
     }

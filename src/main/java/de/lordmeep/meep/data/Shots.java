@@ -341,7 +341,7 @@ public final class Shots {
     }
 
     public static String time(long t) {
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(t), ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"));
+        return de.lordmeep.meep.ui.Fmt.time(LocalDateTime.ofInstant(Instant.ofEpochMilli(t), ZoneId.systemDefault()));
     }
 
     /** Eine Kopie mit eingebranntem Zeit- und Ortsstempel unten links speichern. Liefert den neuen Pfad oder wirft. */

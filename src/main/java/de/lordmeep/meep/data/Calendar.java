@@ -45,7 +45,7 @@ public final class Calendar {
         }
 
         public String timeText() {
-            return allDay() ? "All day" : String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60);
+            return allDay() ? "All day" : de.lordmeep.meep.ui.Fmt.time(minute / 60, minute % 60);
         }
 
         /** Findet dieser Termin an diesem Tag statt? */

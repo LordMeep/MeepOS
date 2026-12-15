@@ -268,7 +268,7 @@ public final class CalendarView {
         y += 20 + 40 + 14;
         label(u, "WHEN", x, y, lf);
         wheel(u, s, x, y + 20, hits);
-        chip(u, "cal:allday", "All day", x + WHEEL_W + 10, y + 20 + WHEEL_H / 2 - 14, 0, s.allDay, hits);
+        chip(u, "cal:allday", "All day", x + wheelW() + 10, y + 20 + WHEEL_H / 2 - 14, 0, s.allDay, hits);
         y += 20 + WHEEL_H;
         y += 14;
         label(u, "REMIND ME", x, y, lf);
@@ -311,13 +311,18 @@ public final class CalendarView {
 
     public static final double WHEEL_W = 200, WHEEL_H = 96, ROW = 30;
 
+    /** ohne AM/PM-Knöpfe (24-Stunden-Format) ist das Rad schmaler */
+    private static double wheelW() {
+        return de.lordmeep.meep.data.MeepConfig.clock24 ? 148 : WHEEL_W;
+    }
+
     /** Zwei Räder (Stunde 1–12, Minute) wie beim Handy-Wecker, rechts AM/PM. Ganztägig: ausgegraut, Klick schaltet zurück. */
     private static void wheel(Ui u, State s, double x, double y, boolean hits) {
         Theme.Accent a = Theme.accent();
         boolean off = s.allDay;
         float on = off ? 0.35f : 1f;
         float hp = off ? u.hp("cal:timeon") : 0;
-        double w = WHEEL_W, h = WHEEL_H, cy = y + h / 2;
+        double w = wheelW(), h = WHEEL_H, cy = y + h / 2;
         u.rr(x, y, w, h, 12, c(0xffffff, 0.035f + 0.04f * hp));
         u.strokeRr(x, y, w, h, 12, c(0xffffff, 0.08f));
         // Auswahlband in der Mitte
@@ -335,11 +340,13 @@ public final class CalendarView {
         s.wheelShown = true;
         Font colon = Fonts.inter(Fonts.BOLD, 20);
         u.textMid(":", x + 74 - u.width(":", colon) / 2, cy - 2, colon, c(TEXT_BRIGHT, 0.8f * on));
-        // AM / PM untereinander, klar getrennt
-        double px = x + 148, pw = w - 148 - 8;
-        boolean pm = s.hour >= 12;
-        ampm(u, "cal:ampm:am", "AM", px, cy - 31, pw, !pm, on, hits && !off);
-        ampm(u, "cal:ampm:pm", "PM", px, cy + 3, pw, pm, on, hits && !off);
+        // AM / PM untereinander, klar getrennt (nicht im 24-Stunden-Format)
+        if (!de.lordmeep.meep.data.MeepConfig.clock24) {
+            double px = x + 148, pw = w - 148 - 8;
+            boolean pm = s.hour >= 12;
+            ampm(u, "cal:ampm:am", "AM", px, cy - 31, pw, !pm, on, hits && !off);
+            ampm(u, "cal:ampm:pm", "PM", px, cy + 3, pw, pm, on, hits && !off);
+        }
         if (!hits) return;
         if (off) {
             u.hit("cal:timeon", x, y, w, h, 12);
@@ -364,11 +371,12 @@ public final class CalendarView {
         float on = s.allDay ? 0.35f : 1f;
         java.awt.Shape clip = u.g.getClip();
         u.g.clip(new java.awt.geom.RoundRectangle2D.Double(x, y, 140, WHEEL_H, 24, 24));
+        boolean h24 = de.lordmeep.meep.data.MeepConfig.clock24;
         int h12 = s.hour % 12 == 0 ? 12 : s.hour % 12;
         double hx = x + 42, mx = x + 106;
         float ho = s.hourOff + (s.dragCol == 'h' ? s.dragFrac : 0), mo = s.minOff + (s.dragCol == 'm' ? s.dragFrac : 0);
         for (int i = -3; i <= 3; i++) {
-            String hv = Integer.toString(Math.floorMod(h12 - 1 + i, 12) + 1);
+            String hv = h24 ? String.format(Locale.ROOT, "%02d", Math.floorMod(s.hour + i, 24)) : Integer.toString(Math.floorMod(h12 - 1 + i, 12) + 1);
             String mv = String.format(Locale.ROOT, "%02d", Math.floorMod(s.min + i, 60));
             wheelCell(u, hv, hx, cy + (i + ho) * ROW, i + ho, on, 0);
             wheelCell(u, mv, mx, cy + (i + mo) * ROW, i + mo, on, 0);
@@ -412,13 +420,14 @@ public final class CalendarView {
             s.version++;
         }
         if (!anim) {
-            if (col == 'h') s.hour = Math.floorMod(s.hour % 12 + delta, 12) + (s.hour >= 12 ? 12 : 0);
+            if (col == 'h') s.hour = de.lordmeep.meep.data.MeepConfig.clock24 ? Math.floorMod(s.hour + delta, 24)
+                    : Math.floorMod(s.hour % 12 + delta, 12) + (s.hour >= 12 ? 12 : 0);
             else s.min = Math.floorMod(s.min + delta, 60);
             return;
         }
         if (col == 'h') {
             boolean pm = s.hour >= 12;
-            s.hour = Math.floorMod(s.hour % 12 + delta, 12) + (pm ? 12 : 0);
+            s.hour = de.lordmeep.meep.data.MeepConfig.clock24 ? Math.floorMod(s.hour + delta, 24) : Math.floorMod(s.hour % 12 + delta, 12) + (pm ? 12 : 0);
             s.hourOff = Math.max(-2.5f, Math.min(2.5f, s.hourOff + delta));
         } else {
             s.min = Math.floorMod(s.min + delta, 60);
