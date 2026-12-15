@@ -549,7 +549,8 @@ public final class MeepTitleScreen extends MeepScreen {
         double sx = width / frame.vw, sy = height / frame.vh;
         try {
             figure.render(g, (int) Math.round(b[0] * sx), (int) Math.round(b[1] * sy),
-                    (int) Math.round((b[0] + b[2]) * sx), (int) Math.round((b[1] + b[3]) * sy), mouseX, mouseY);
+                    (int) Math.round((b[0] + b[2]) * sx), (int) Math.round((b[1] + b[3]) * sy),
+                    blocksHoverBelow(mouseX * (frame.vw / width), mouseY * (frame.vh / height)) ? -10000 : mouseX, mouseY);
         } catch (Throwable t) {
             System.err.println("[Meep] Spielerfigur konnte nicht gezeichnet werden: " + t);
             figure = null;
@@ -629,6 +630,20 @@ public final class MeepTitleScreen extends MeepScreen {
         return MeepSplash.phase() == MeepSplash.Phase.TRANSITION;
     }
 
+    /** Esc im Hauptmenü fragt, ob das Spiel geschlossen werden soll */
+    private boolean quitAsk;
+
+    /** Liegt die Maus auf dem Kalender oder einem Dialog? Dann reagiert darunter nichts auf Hover. */
+    @Override
+    protected boolean blocksHoverBelow(double vx, double vy) {
+        if (quitAsk) return true;
+        if (!cal.open) return false;
+        var hit = frame.hitAt(vx, vy);
+        if (hit == null) return false;
+        String id = hit.id();
+        return !id.equals("cal:backdrop") && (id.startsWith("cal:") || id.startsWith("passive:cal:"));
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
         activity();
@@ -652,6 +667,19 @@ public final class MeepTitleScreen extends MeepScreen {
         }
         if (accountsOpen && event.key() == InputConstants.KEY_ESCAPE) {
             accountAction("acc:close");
+            return true;
+        }
+        if (quitAsk) {
+            int k = event.key();
+            if (k == InputConstants.KEY_ESCAPE) quitAsk = false;
+            else if (k == InputConstants.KEY_RETURN || k == InputConstants.KEY_NUMPADENTER) minecraft.stop();
+            markDirty();
+            return true;
+        }
+        if (!editingName && event.key() == InputConstants.KEY_ESCAPE && focusedField == null && !vibeMenuOpen()) {
+            quitAsk = true;
+            UiSounds.click();
+            markDirty();
             return true;
         }
         if (!editingName) return super.keyPressed(event);
@@ -744,6 +772,8 @@ public final class MeepTitleScreen extends MeepScreen {
         m.today = java.time.LocalDate.now();
         TitleView.draw(u, m);
         TitleView.accounts(u, m);
+        m.quitAsk = quitAsk;
+        TitleView.quitDialog(u, m);
     }
 
     @Override
@@ -762,6 +792,16 @@ public final class MeepTitleScreen extends MeepScreen {
         }
         if (id.startsWith("nav:comp:")) {
             de.lordmeep.meep.api.MeepCompanions.open(id.substring(9), this);
+            return;
+        }
+        if (id.startsWith("quit:")) {
+            switch (id) {
+                case "quit:yes" -> minecraft.stop();
+                case "quit:cancel", "quit:backdrop" -> quitAsk = false;
+                default -> {
+                }
+            }
+            markDirty();
             return;
         }
         switch (id) {

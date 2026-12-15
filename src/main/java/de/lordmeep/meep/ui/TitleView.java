@@ -44,6 +44,8 @@ public final class TitleView {
         // Konten
         public String accountSub = "Microsoft account";
         public boolean accountsOpen;
+        /** Esc im Hauptmenü: „Spiel schließen?“ */
+        public boolean quitAsk;
         public java.util.List<String[]> accounts = new java.util.ArrayList<>(); // {id, name, sub, active ("1"), removable ("1")}
         public String flowCode, flowUri, flowStatus, flowError;
         public boolean flowBusy, flowDone, flowConfirm, flowCopied;
@@ -462,6 +464,30 @@ public final class TitleView {
         Font f = Fonts.inter(Fonts.SEMIBOLD, 12.5f);
         String pct = m.vibeVolume + "%";
         u.textMid(pct, tx - u.width(pct, f) / 2, py + ph - 24, f, c(m.vibeVolume > 0 ? TEXT : MUTED));
+    }
+
+    // ------------------------------------------------------------------ Spiel schließen?
+
+    /** Rückfrage nach Esc im Hauptmenü */
+    public static void quitDialog(Ui u, Model m) {
+        if (!m.quitAsk) return;
+        double vw = u.f.vw, vh = u.f.vh;
+        u.g.setPaint(c(0x000000, 0.45f));
+        u.g.fill(new java.awt.geom.Rectangle2D.Double(0, 0, vw, vh));
+        u.hit("quit:backdrop", 0, 0, vw, vh, 0);
+        double w = 440, h = 196, x = (vw - w) / 2, y = (vh - h) / 2;
+        u.shadow(x, y + 10, w, h, 18, 0.6f, 0x000000);
+        u.rr(x, y, w, h, 18, c(0x111620, 0.98f));
+        u.strokeRr(x, y, w, h, 18, c(0xffffff, 0.10f));
+        u.hit("quit:panel", x, y, w, h, 18);
+        u.rr(x + 26, y + 26, 44, 44, 13, c(0xff7b72, 0.14f));
+        u.drawIcon("power", x + 37, y + 37, 22, c(0xfca5a5), 2f);
+        u.text("Quit Minecraft?", x + 86, y + 26, Fonts.display(22), c(TEXT_BRIGHT));
+        u.text("The game will close. Your worlds are saved.", x + 86, y + 58, Fonts.inter(Fonts.REGULAR, 13), c(MUTED));
+        double bw = (w - 52 - 12) / 2, by = y + h - 26 - 44;
+        u.button("quit:cancel", x + 26, by, bw, 44, "Cancel", Ui.Style.SECONDARY, null);
+        u.button("quit:yes", x + 26 + bw + 12, by, bw, 44, "Quit game", Ui.Style.DANGER, "power");
+        u.text("Esc cancels · Enter quits", x + 86, y + 80, Fonts.inter(Fonts.REGULAR, 11), c(DIM));
     }
 
     // ------------------------------------------------------------------ Konten

@@ -13,8 +13,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import de.lordmeep.meep.screen.MeepToast;
-import de.lordmeep.meep.screen.UiSounds;
 
 import net.minecraft.client.Minecraft;
 
@@ -218,7 +216,9 @@ public final class Calendar {
     private static final long LATE_MS = 30 * 60_000L;
 
     public static void tick(Minecraft mc) {
-        if (++ticks % 20 != 0 || LIST.isEmpty()) return;
+        if (++ticks % 20 != 0) return;
+        de.lordmeep.meep.screen.ReminderCards.tick();
+        if (LIST.isEmpty()) return;
         LocalDateTime now = LocalDateTime.now();
         long nowMs = System.currentTimeMillis();
         LocalDate today = now.toLocalDate();
@@ -232,7 +232,11 @@ public final class Calendar {
                 long late = java.time.Duration.between(when, now).toMillis();
                 e.firedFor = d.toString();
                 changed = true;
-                if (!e.allDay() && late > LATE_MS && now.isAfter(e.at(d))) continue; // längst vorbei: still überspringen
+                if (!e.allDay() && late > LATE_MS && now.isAfter(e.at(d))) {
+                    // das Spiel war zu, als sie fällig war: einmal als „verpasst“ zeigen
+                    de.lordmeep.meep.screen.ReminderCards.fire(e, e.timeText(), false, true);
+                    continue;
+                }
                 remind(e, d, false);
                 if (e.nag > 0) {
                     e.ringing = true;
@@ -251,15 +255,10 @@ public final class Calendar {
     }
 
     private static void remind(Event e, LocalDate d, boolean again) {
-        String when;
-        if (e.allDay()) when = d.equals(LocalDate.now()) ? "Today" : "Tomorrow";
-        else {
-            long min = java.time.Duration.between(LocalDateTime.now(), e.at(d)).toMinutes();
-            when = min > 1 ? "In " + (min >= 120 ? (min / 60) + " h" : min + " min") + " · " + e.timeText() : min < -1 ? "Since " + e.timeText() : "Now · " + e.timeText();
-        }
-        String sub = when + (e.nag > 0 ? " · stop it in the pause menu" : "");
-        MeepToast.showLong("calendar", (again ? "Still: " : "") + e.title, sub, 7000);
-        UiSounds.chime();
+        // die Karte bleibt stehen – daher ein fester Text statt „in 10 min“
+        String day = d.equals(LocalDate.now()) ? "Today" : d.equals(LocalDate.now().plusDays(1)) ? "Tomorrow" : d.toString();
+        String when = e.allDay() ? day + " · all day" : day + " · " + e.timeText();
+        de.lordmeep.meep.screen.ReminderCards.fire(e, when, again, false);
     }
 
     /** Zeit als Text aus „1430“, „14:30“, „14.30“, „9“, „9h“, „2:30pm“ – oder -2, wenn unlesbar */

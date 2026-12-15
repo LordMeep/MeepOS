@@ -101,6 +101,12 @@ public final class TimerOverlay {
         return new double[]{vw - 20 - CARD_W, 20 + ShotToast.reserved() + idx * (H + GAP), CARD_W, H};
     }
 
+    /** Kalender-Karten: unter Timern, Skripten und Makro-Karten */
+    private static double reminderTop() {
+        int idx = tm().timers().size() + jobs().size() + cards().size();
+        return 20 + ShotToast.reserved() + idx * (H + GAP);
+    }
+
     /** Knöpfe einer Makro-Karte, von links nach rechts. */
     private static String[] cardButtons(de.lordmeep.meep.console.ConsoleEngine.MacroCard c) {
         return switch (c.state) {
@@ -123,7 +129,7 @@ public final class TimerOverlay {
 
     public static void render(GuiGraphicsExtractor g, Screen screen, int mouseX, int mouseY) {
         List<TimerManager.Timer> timers = tm().timers();
-        if (timers.isEmpty() && jobs().isEmpty() && cards().isEmpty()) {
+        if (timers.isEmpty() && jobs().isEmpty() && cards().isEmpty() && ReminderCards.visible().isEmpty()) {
             if (dragging != null) dragging = null;
             return;
         }
@@ -140,6 +146,8 @@ public final class TimerOverlay {
         boolean anyDone = timers.stream().anyMatch(TimerManager.Timer::done);
         if (anyDone) key.append(System.currentTimeMillis() / 80);
         key.append(ShotToast.reserved());
+        key.append('r').append(ReminderCards.key(interactive));
+        if (ReminderCards.animating()) key.append(System.currentTimeMillis() / 33);
         for (var j : jobs()) key.append('j').append(j.id).append(j.waitingForScreen).append((System.currentTimeMillis() - j.started) / 1000);
         long nowMs = System.currentTimeMillis();
         for (var c : cards()) {
@@ -175,6 +183,7 @@ public final class TimerOverlay {
         }
         List<de.lordmeep.meep.console.ConsoleEngine.MacroCard> cs = cards();
         for (int k = 0; k < cs.size(); k++) macroCard(u, cs.get(k), cardRect(k, u.f.vw), a);
+        ReminderCards.draw(u, reminderTop(), interactive);
         for (int i = 0; i < timers.size(); i++) {
             TimerManager.Timer t = timers.get(i);
             double[] r = rect(t, i, u.f.vw);
@@ -318,8 +327,14 @@ public final class TimerOverlay {
 
     /** true = Klick gehörte einem Timer (nicht an den Screen weitergeben). */
     public static boolean click(Screen s, MouseButtonEvent e) {
-        if ((tm().timers().isEmpty() && jobs().isEmpty() && cards().isEmpty()) || e.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
+        if ((tm().timers().isEmpty() && jobs().isEmpty() && cards().isEmpty() && ReminderCards.visible().isEmpty())
+                || e.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
         double x = vx(s, e.x()), y = vy(s, e.y());
+        String rc = ReminderCards.hitTest(CANVAS.virtualWidth(Minecraft.getInstance()), reminderTop(), x, y);
+        if (rc != null) {
+            ReminderCards.click(rc);
+            return true;
+        }
         String id = hitTest(CANVAS.virtualWidth(Minecraft.getInstance()), x, y);
         if (id == null) return false;
         if (id.startsWith("mc:")) {

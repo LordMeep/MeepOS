@@ -273,6 +273,13 @@ public class MeepSettingsScreen extends MeepScreen {
                 MeepConfig.save();
             });
 
+    private static final OptionInstance<Integer> CAL_CARD = new OptionInstance<>("meep.options.calendarCard",
+            OptionInstance.noTooltip(), (cap, v) -> net.minecraft.network.chat.Component.literal(v == 0 ? "Stay until closed" : "Close after " + v * 5 + " min"),
+            new OptionInstance.IntRange(0, 24), 6, v -> {
+                MeepConfig.calendarCardMinutes = v * 5;
+                MeepConfig.save();
+            });
+
     private static final OptionInstance<Integer> F3_ANIM = new OptionInstance<>("meep.options.f3Anim",
             OptionInstance.noTooltip(), (cap, v) -> Options.genericValueLabel(cap, net.minecraft.network.chat.Component.literal(v == 0 ? "Off" : v * 10 + " ms")),
             new OptionInstance.IntRange(0, 50), 15, v -> {
@@ -327,6 +334,7 @@ public class MeepSettingsScreen extends MeepScreen {
         PANEL_OPACITY.set(de.lordmeep.meep.ui.Palette.opacity);
         SMOOTH_SCROLL.set(MeepConfig.smoothScroll);
         SMOOTH_STRENGTH.set(MeepConfig.smoothScrollStrength);
+        CAL_CARD.set(MeepConfig.calendarCardMinutes / 5);
     }
 
     private boolean enabled(OptionInstance<?> o) {
@@ -959,6 +967,12 @@ public class MeepSettingsScreen extends MeepScreen {
         rowInfo.put(add.id, remNote.isEmpty() ? "Type what it should say and how often, then Add. Works in the console too: reminder 30m \"Feed the cat\""
                 : remNote);
         rem.rows.add(add);
+        Row cal = optionRow("meep.calcard", CAL_CARD);
+        cal.label = "Calendar reminder cards";
+        rowTitle.put(cal.id, "Calendar reminder cards");
+        rowInfo.put(cal.id, "Calendar reminders stay as a card at the top right until you click Done or Snooze in chat or the pause menu. "
+                + "If you don't answer, they close themselves after this time.");
+        rem.rows.add(cal);
         out.add(rem);
 
         Section comp = new Section("Companion mods");

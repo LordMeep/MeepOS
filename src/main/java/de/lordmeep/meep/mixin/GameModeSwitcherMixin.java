@@ -26,11 +26,32 @@ public abstract class GameModeSwitcherMixin {
         if (MeepConfig.modernGameModeSwitcher) ci.cancel();
     }
 
+    @Shadow private void switchToHoveredGameMode() {}
+
+    /** Klick auf einen Modus: auswählen und gleich wechseln */
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean dbl) {
+        if (MeepConfig.modernGameModeSwitcher && e.button() == 0) {
+            try {
+                Screen self = (Screen) (Object) this;
+                int i = ModernGameModeSwitcher.slotAt(self, e.x(), e.y(), slots.size());
+                if (i >= 0) {
+                    ModernGameModeSwitcher.select(self, slots.get(i));
+                    switchToHoveredGameMode();
+                    net.minecraft.client.Minecraft.getInstance().gui.setScreen(null);
+                    return true;
+                }
+            } catch (Throwable t) {
+                System.err.println("[Meep] Spielmodus-Wechsler: " + t);
+            }
+        }
+        return false;
+    }
+
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void meep$small(GuiGraphicsExtractor g, int mx, int my, float delta, CallbackInfo ci) {
         if (!MeepConfig.modernGameModeSwitcher) return;
         try {
-            if (ModernGameModeSwitcher.render((Screen) (Object) this, g, slots)) ci.cancel();
+            if (ModernGameModeSwitcher.render((Screen) (Object) this, g, slots, mx, my)) ci.cancel();
         } catch (Throwable t) {
             System.err.println("[Meep] Spielmodus-Wechsler: " + t);
         }

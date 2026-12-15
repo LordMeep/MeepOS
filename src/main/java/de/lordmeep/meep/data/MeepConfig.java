@@ -83,6 +83,8 @@ public final class MeepConfig {
     public static int smoothScrollStrength = 50;
     public static boolean hoverSounds = true, clickSounds = true, startSound = true;
     public static int uiSoundVolume = 60;
+    /** Kalender-Karten schließen sich nach so vielen Minuten selbst (0 = nie) */
+    public static int calendarCardMinutes = 30;
     public static String vibe = "none";
     public static boolean vibeEffects = true;
     public static int vibeVolume = 70, vibeMutedFrom = 0;
@@ -125,6 +127,7 @@ public final class MeepConfig {
             if (m.containsKey("vibeVolume")) vibeVolume = (int) Math.max(0, Math.min(100, Json.getLong(m, "vibeVolume")));
             clickSounds = bool(m, "clickSounds", true);
             startSound = bool(m, "startSound", true);
+            if (m.containsKey("calendarCardMinutes")) calendarCardMinutes = (int) Math.max(0, Math.min(240, Json.getLong(m, "calendarCardMinutes")));
             if (m.containsKey("uiSoundVolume")) uiSoundVolume = (int) Math.max(0, Math.min(100, Json.getLong(m, "uiSoundVolume")));
             pauseHidden.clear();
             if (m.get("pauseHidden") instanceof java.util.List<?> ph) for (Object o2 : ph) pauseHidden.add(String.valueOf(o2));
@@ -223,6 +226,7 @@ public final class MeepConfig {
         m.put("clickSounds", clickSounds);
         m.put("startSound", startSound);
         m.put("uiSoundVolume", uiSoundVolume);
+        m.put("calendarCardMinutes", calendarCardMinutes);
         Map<String, Object> np = new LinkedHashMap<>();
         np.put("leftOpen", de.lordmeep.meep.ui.NotesView.sideOpen);
         np.put("rightOpen", de.lordmeep.meep.ui.NotesView.infoOpen);

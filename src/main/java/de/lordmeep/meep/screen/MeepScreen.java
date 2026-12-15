@@ -449,9 +449,16 @@ public abstract class MeepScreen extends Screen {
 
     // ---------- Zeichnen ----------
 
+    /** Überschreiben: true = Vanilla-/Mod-Knöpfe unter der Maus sollen nicht hovern (eigenes Menü liegt darüber). */
+    protected boolean blocksHoverBelow(double vx, double vy) {
+        return false;
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        // liegt ein eigenes Menü über Knöpfen anderer Mods/Vanilla, sollen diese nicht auf die Maus reagieren
+        boolean block = blocksHoverBelow(mouseX * (frame.vw / width), mouseY * (frame.vh / height));
+        super.extractRenderState(g, block ? -10000 : mouseX, block ? -10000 : mouseY, delta);
         VibeFx.render(g); // Vibe-Partikel zwischen Hintergrund und Oberfläche
         long now = System.currentTimeMillis();
         frame.now = now;

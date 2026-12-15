@@ -35,7 +35,48 @@ public final class ModernGameModeSwitcher {
     }
 
     /** true = gezeichnet */
-    public static boolean render(Screen screen, GuiGraphicsExtractor g, java.util.List<? extends net.minecraft.client.gui.components.AbstractWidget> slots) throws Exception {
+    private static Field fmxF, fmyF, fsetF;
+
+    /** Feld unter der Maus (an den Vanilla-Stellen), sonst -1 */
+    public static int slotAt(Screen screen, double mx, double my, int count) {
+        int slotsY = screen.height / 2 - 31, slotsX = screen.width / 2 - 59;
+        for (int i = 0; i < count; i++) {
+            int sx = slotsX + i * 31;
+            if (mx >= sx && mx < sx + 26 && my >= slotsY && my < slotsY + 26) return i;
+        }
+        return -1;
+    }
+
+    /** Wie Vanilla: sobald sich die Maus bewegt hat, wählt Darüberfahren den Modus aus */
+    public static void hover(Screen screen, java.util.List<? extends net.minecraft.client.gui.components.AbstractWidget> slots, int mx, int my) throws Exception {
+        Class<?> sc = screen.getClass();
+        if (fmxF == null) {
+            fmxF = sc.getDeclaredField("firstMouseX");
+            fmyF = sc.getDeclaredField("firstMouseY");
+            fsetF = sc.getDeclaredField("setFirstMousePos");
+            fmxF.setAccessible(true);
+            fmyF.setAccessible(true);
+            fsetF.setAccessible(true);
+        }
+        if (!fsetF.getBoolean(screen)) {
+            fmxF.setInt(screen, mx);
+            fmyF.setInt(screen, my);
+            fsetF.setBoolean(screen, true);
+        }
+        boolean still = fmxF.getInt(screen) == mx && fmyF.getInt(screen) == my;
+        if (still) return;
+        int i = slotAt(screen, mx, my, slots.size());
+        if (i >= 0) select(screen, slots.get(i));
+    }
+
+    public static void select(Screen screen, Object slot) throws Exception {
+        if (hoveredF == null) hoveredF = screen.getClass().getDeclaredField("currentlyHovered");
+        hoveredF.setAccessible(true);
+        hoveredF.set(screen, slotIcon(slot));
+    }
+
+    public static boolean render(Screen screen, GuiGraphicsExtractor g, java.util.List<? extends net.minecraft.client.gui.components.AbstractWidget> slots, int mx, int my) throws Exception {
+        hover(screen, slots, mx, my);
         if (hoveredF == null) hoveredF = screen.getClass().getDeclaredField("currentlyHovered");
         Object hov = get(hoveredF, screen);
         if (hov == null) return false;
@@ -52,7 +93,7 @@ public final class ModernGameModeSwitcher {
         GameType target = (GameType) get(modeF, hov);
         GameType current = mc.gameMode == null ? null : mc.gameMode.getPlayerMode();
         String desc = describe(target);
-        String hint = "F4 next · let go of F3 to switch";
+        String hint = "F4 or mouse to pick · click or let go of F3";
         int slotsY = h / 2 - 31, slotsX = w / 2 - 59;
         // feste Breite: so breit wie der längste Text aller Modi, damit das Fenster beim Wechseln nicht springt
         int textW = font.width(hint);
