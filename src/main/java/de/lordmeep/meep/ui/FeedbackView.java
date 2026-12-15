@@ -81,7 +81,9 @@ public final class FeedbackView {
         y += th + 14;
         // Was mitgeschickt wird
         u.toggle("t:name", ix, y, m.withName);
-        u.text(m.withName ? "Sign with my Minecraft name (" + m.name + ")" : "Send anonymously", ix + 54, y + 3, Fonts.inter(Fonts.MEDIUM, 13.5f), c(SOFT));
+        // feste Beschriftung: der Schalter sagt immer dasselbe, an = mit Namen, aus = anonym
+        Font lf = Fonts.inter(Fonts.MEDIUM, 13.5f);
+        u.text("Include my name (" + (m.withName ? m.name : "Anonymous") + ")", ix + 54, y + 3, lf, c(SOFT));
         u.hit("t:name", ix, y, iw / 2, 26, 8);
         u.toggle("t:mods", ix + iw / 2, y, m.withMods);
         u.text("Include version and mod list", ix + iw / 2 + 54, y + 3, Fonts.inter(Fonts.MEDIUM, 13.5f), c(SOFT));

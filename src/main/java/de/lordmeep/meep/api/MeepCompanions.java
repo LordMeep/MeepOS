@@ -33,6 +33,35 @@ public final class MeepCompanions {
         LIST.add(new Companion(id, name, icon, open));
     }
 
+    /** Wiki-Seiten für Items (z. B. Meepedia): baut den Screen für ein Item; section z. B. "@recipe" oder null. */
+    public interface ItemPages {
+        Screen open(Screen parent, String itemId, String section);
+    }
+
+    private static ItemPages itemPages;
+
+    public void itemPages(ItemPages pages) {
+        itemPages = pages;
+    }
+
+    public static boolean hasItemPages() {
+        return itemPages != null;
+    }
+
+    /** Öffnet die Wiki-Seite eines Items (false = keine Begleit-Mod dafür oder Fehler). */
+    public static boolean openItem(Screen parent, String itemId, String section) {
+        if (itemPages == null) return false;
+        try {
+            Screen s = itemPages.open(parent, itemId, section);
+            if (s == null) return false;
+            net.minecraft.client.Minecraft.getInstance().gui.setScreen(s);
+            return true;
+        } catch (Throwable t) {
+            System.err.println("[MeepOS] Item-Seite konnte nicht geöffnet werden: " + t);
+            return false;
+        }
+    }
+
     public static List<Companion> all() {
         return Collections.unmodifiableList(LIST);
     }

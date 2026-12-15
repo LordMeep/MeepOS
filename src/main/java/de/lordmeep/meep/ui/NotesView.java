@@ -696,6 +696,13 @@ public final class NotesView {
         u.hit("menu:close", 0, 0, u.f.vw, u.f.vh, 0);
         Font f = Fonts.inter(Fonts.MEDIUM, 13);
         double w = 230, h = 8;
+        // so breit, wie der längste Eintrag (mit Tastenkürzel) braucht
+        for (String[] it : menu.items) {
+            if (it[0].equals("-")) continue;
+            double kw = it.length > 3 && it[3] != null ? u.width(it[3], Fonts.inter(Fonts.MEDIUM, 11)) + 16 : 0;
+            w = Math.max(w, 40 + u.width(it[1], f) + 18 + kw);
+        }
+        w = Math.min(w, u.f.vw - 16);
         for (String[] it : menu.items) h += it[0].equals("-") ? 9 : 34;
         double x = Math.min(menu.x, u.f.vw - w - 8), y = Math.min(menu.y, u.f.vh - h - 8);
         u.shadow(x, y + 6, w, h, 12, 0.5f, 0x000000);

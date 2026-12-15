@@ -698,6 +698,10 @@ public class MeepNotesScreen extends MeepScreen {
                 menu = null;
                 menuTarget = -1;
                 if (was != null && rid.startsWith("nbm:")) nbMenu(rid.substring(4));
+                else if (was != null && rid.startsWith("nbi:")) {
+                    String[] p = rid.substring(4).split(":", 2);
+                    de.lordmeep.meep.api.MeepCompanions.openItem(this, p[1], p[0].equals("recipe") ? "@recipe" : null);
+                }
                 else if (was != null && rid.startsWith("skm:")) {
                     String[] p = rid.substring(4).split(":", 2);
                     Sketches.Sketch sk = Sketches.byId(p[1]);
@@ -1458,6 +1462,7 @@ public class MeepNotesScreen extends MeepScreen {
         String k = c > 0 ? a.substring(0, c) : a, r = c > 0 ? a.substring(c + 1) : "";
         Minecraft mc = Minecraft.getInstance();
         switch (k) {
+            case "item" -> de.lordmeep.meep.api.MeepCompanions.openItem(this, r, null); // Klick auf ein Item: seine Meepedia-Seite
             case "folder" -> {
                 if (!collapsed.remove(r)) collapsed.add(r);
             }
@@ -2259,6 +2264,16 @@ public class MeepNotesScreen extends MeepScreen {
                 menu.items.add(new String[]{"nbt:delrow:" + ctx, "Delete row", "minus", null});
                 menu.items.add(new String[]{"nbt:delcol:" + ctx, "Delete column", "minus", null});
                 menu.items.add(new String[]{"nbt:deltable:" + ctx, "Delete table", "trash", null});
+                markDirty();
+                return true;
+            }
+            if (hit != null && hit.id().startsWith("nb:item:")) {
+                String item = hit.id().substring(8);
+                menu = new NotesView.Menu();
+                menu.x = vx;
+                menu.y = vy;
+                menu.items.add(new String[]{"nbi:page:" + item, "View Meepedia page", "book", null});
+                menu.items.add(new String[]{"nbi:recipe:" + item, "View crafting recipe on Meepedia page", "grid", null});
                 markDirty();
                 return true;
             }

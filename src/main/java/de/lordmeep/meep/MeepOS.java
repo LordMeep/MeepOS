@@ -52,7 +52,10 @@ public final class MeepOS implements ClientModInitializer {
             showPauseMenuField = null;
         }
 
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> onJoin(mc));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
+            de.lordmeep.meep.screen.MeepSplash.skip(); // schon gespielt: beim Verlassen kein „Press any key“ mehr
+            onJoin(mc);
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
             if (inWorld) MeepData.endSession();
             de.lordmeep.meep.data.ServerPacks.onLeave(mc);

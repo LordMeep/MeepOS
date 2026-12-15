@@ -652,13 +652,16 @@ public abstract class MeepScreen extends Screen {
             if (st.isEmpty() && flat == null) continue;
             java.awt.geom.Rectangle2D r = new java.awt.geom.Rectangle2D.Double(it.x(), it.y(), it.size(), it.size());
             boolean scissor = false;
-            if (it.clip() != null) {
-                if (!it.clip().intersects(r)) continue;
-                if (!it.clip().contains(r)) {
-                    java.awt.geom.Rectangle2D c = it.clip();
-                    g.enableScissor((int) Math.floor(c.getX() * s), (int) Math.floor(c.getY() * s), (int) Math.ceil(c.getMaxX() * s), (int) Math.ceil(c.getMaxY() * s));
-                    scissor = true;
-                }
+            if (it.clip() != null && !it.clip().intersects(r)) continue;
+            float kk = (float) (it.size() * s / 16.0);
+            boolean big = flat == null && kk > 1.05f;
+            if (big || it.clip() != null && !it.clip().contains(r)) {
+                // vergrößerte Items immer auf ihr eigenes Feld begrenzen: das Spiel rendert sie in ein eigenes Bild, dessen
+                // Rand sonst manchmal eine feine farbige Linie (Reste eines anderen Items) zeigt
+                java.awt.geom.Rectangle2D c = big ? r : it.clip();
+                if (big && it.clip() != null) c = r.createIntersection(it.clip());
+                g.enableScissor((int) Math.floor(c.getX() * s), (int) Math.floor(c.getY() * s), (int) Math.ceil(c.getMaxX() * s), (int) Math.ceil(c.getMaxY() * s));
+                scissor = true;
             }
             g.pose().pushMatrix();
             float k = (float) (it.size() * s / 16.0);
@@ -685,6 +688,16 @@ public abstract class MeepScreen extends Screen {
             }
             g.pose().popMatrix();
             if (scissor) g.disableScissor();
+            if (it.count() != null && !it.count().isEmpty() && (it.clip() == null || it.clip().contains(r))) {
+                // Anzahl wie im Inventar: weiß mit Schatten, unten rechts, über dem Item
+                net.minecraft.client.gui.Font font = minecraft.font;
+                float f = (float) Math.max(1, it.size() * s / 16.0 * 0.62);
+                g.pose().pushMatrix();
+                g.pose().translate((float) ((it.x() + it.size()) * s) + f, (float) ((it.y() + it.size()) * s) + f);
+                g.pose().scale(f, f);
+                g.text(font, it.count(), -font.width(it.count()), -8, 0xffffffff, true);
+                g.pose().popMatrix();
+            }
         }
     }
 

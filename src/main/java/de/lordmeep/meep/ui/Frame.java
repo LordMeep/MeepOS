@@ -41,7 +41,7 @@ public final class Frame {
     public double barGrab;
 
     /** Minecraft-Items, die nach der Oberfläche obendrauf gezeichnet werden (Icons in Notizen). */
-    public record ItemIcon(String id, double x, double y, double size, Rectangle2D clip, int seq) {}
+    public record ItemIcon(String id, double x, double y, double size, Rectangle2D clip, int seq, String count) {}
 
     public final List<ItemIcon> items = new ArrayList<>();
     /** Flächen, die über früher gezeichneten Items liegen (Menüs, Dialoge …) – dort werden diese Items ausgelassen. */
@@ -49,7 +49,12 @@ public final class Frame {
     private int seq;
 
     public void item(String id, double x, double y, double size, Rectangle2D clip) {
-        items.add(new ItemIcon(id, x, y, size, clip, seq++));
+        items.add(new ItemIcon(id, x, y, size, clip, seq++, null));
+    }
+
+    /** Mit Anzahl unten rechts (wie im Inventar); die Zahl zeichnet Minecraft über das Item, damit nichts sie verdeckt. */
+    public void item(String id, double x, double y, double size, Rectangle2D clip, String count) {
+        items.add(new ItemIcon(id, x, y, size, clip, seq++, count));
     }
 
     public void occlude(double x, double y, double w, double h) {

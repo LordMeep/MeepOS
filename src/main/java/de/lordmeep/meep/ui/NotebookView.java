@@ -536,7 +536,11 @@ public final class NotebookView {
                 }
                 case RichText.ITEM -> {
                     double y0 = cy - RichText.CHIP_H / 2;
-                    u.rr(rx, y0, r.w, RichText.CHIP_H, 7, c(0xffffff, 0.07f));
+                    // Rechtsklick: Meepedia-Seite (wenn installiert)
+                    String iid = r.icon != null && msgId != null && !msgId.equals("-") && de.lordmeep.meep.api.MeepCompanions.hasItemPages() ? "nb:item:" + r.icon : null;
+                    float ip = iid == null ? 0f : u.hp(iid);
+                    u.rr(rx, y0, r.w, RichText.CHIP_H, 7, c(0xffffff, 0.07f + 0.06f * ip));
+                    if (iid != null) clip(u, iid, rx, y0, r.w, RichText.CHIP_H, 7, view);
                     u.strokeRr(rx, y0, r.w, RichText.CHIP_H, 7, c(0xffffff, 0.10f));
                     if (r.icon != null) u.f.item(r.icon, rx + 5, y0 + 2, 16, view);
                     else u.drawIcon("box", rx + 7, y0 + 4, 13, c(MUTED), 2f);

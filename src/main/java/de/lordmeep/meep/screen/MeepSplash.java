@@ -27,6 +27,12 @@ public final class MeepSplash {
         phase = Phase.SPLASH;
     }
 
+    /** In einer Welt oder auf einem Server gewesen (z. B. per Quick Play direkt verbunden): danach kein Startbild mehr. */
+    public static void skip() {
+        shown = true;
+        phase = Phase.NONE;
+    }
+
     public static Phase phase() {
         tick();
         return phase;
