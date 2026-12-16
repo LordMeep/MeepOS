@@ -57,7 +57,6 @@ public final class InboxView {
         // Fußleiste
         double by = vh - 72;
         u.rr(0, by - 1, u.f.vw, 1, 0, c(0xffffff, 0.06f));
-        u.button("back", cx, by + 16, 120, 42, "Back", Ui.Style.SECONDARY, "arrow-left");
         double sbx = cx + cw - 170;
         if (m.selected == null) {
             boolean ok = Inbox.canOpen() && FeedbackView.ready(m.form) && !m.form.sending;
