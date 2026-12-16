@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 /**
  * Merkt sich zu jedem neuen Screenshot, wo und wann er entstanden ist (Welt/Server, Dimension, Koordinaten, Biom,
  * Uhrzeit). Gespeichert als kleine JSON-Datei in screenshots/.meep/ – für den späteren Screenshot-Manager.
+ * Screenshots in Menüs außerhalb einer Welt bekommen den Ort „Main menu“ (type menu) ohne Position.
  */
 public final class ScreenshotTags {
 
@@ -29,10 +30,6 @@ public final class ScreenshotTags {
 
     public static void tick(Minecraft mc) {
         if (++ticks % 10 != 0) return; // zweimal pro Sekunde reicht
-        if (mc.level == null || mc.player == null) {
-            lastSeen = System.currentTimeMillis();
-            return;
-        }
         Path dir = mc.gameDirectory.toPath().resolve("screenshots");
         if (!Files.isDirectory(dir)) return;
         // Nur durchsuchen, wenn im Ordner etwas Neues liegt (spart bei vielen Screenshots ständige Dateizugriffe)
@@ -88,6 +85,17 @@ public final class ScreenshotTags {
             m.put("file", name);
             m.put("taken", Instant.ofEpochMilli(modified).toString());
             var server = mc.getSingleplayerServer();
+            if (mc.level == null || mc.player == null) {
+                // In a menu outside any world: no place or position, just "Main menu"
+                m.put("type", "menu");
+                m.put("world", "Main menu");
+                m.put("scope", "menu");
+                m.put("player", mc.getUser().getName());
+                Files.createDirectories(meta.getParent());
+                Files.writeString(meta, Json.write(m), StandardCharsets.UTF_8);
+                de.lordmeep.meep.screen.ShotToast.show(dir.resolve(name));
+                return;
+            }
             if (server != null) {
                 m.put("type", "world");
                 m.put("world", server.getWorldData().getLevelName());

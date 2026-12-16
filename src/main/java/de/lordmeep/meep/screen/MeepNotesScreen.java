@@ -476,7 +476,7 @@ public class MeepNotesScreen extends MeepScreen {
         keys.sort((a, b) -> places.get(b)[0] - places.get(a)[0]);
         for (String k : keys) {
             Shots.Shot s = placeSample.get(k);
-            int dot = k.equals("p:?") ? 0x8b949e : s.type.equals("server") ? 0xfbbf24 : 0x67e8f9;
+            int dot = k.equals("p:?") || s.type.equals("menu") ? 0x8b949e : s.type.equals("server") ? 0xfbbf24 : 0x67e8f9;
             m.places.add(new NotesView.Filter(k, k.equals("p:?") ? "Unknown place" : s.place, null, places.get(k)[0], dot));
         }
         m.sideScroll = sideScroll;
@@ -587,7 +587,7 @@ public class MeepNotesScreen extends MeepScreen {
         v.index = viewIndex;
         v.total = visible.size();
         v.info.add(new String[]{"Taken", Shots.dateLong(s.taken) + ", " + Shots.time(s.taken), null});
-        v.info.add(new String[]{"Place", s.placeOrUnknown() + (s.place.isBlank() ? "" : s.type.equals("server") ? " (server)" : " (world)"), null});
+        v.info.add(new String[]{"Place", s.placeOrUnknown() + (s.place.isBlank() || s.type.equals("menu") ? "" : s.type.equals("server") ? " (server)" : " (world)"), null});
         if (!s.dimShort().isEmpty()) v.info.add(new String[]{"Dimension", cap(s.dimShort()), null});
         if (s.hasPos()) v.info.add(new String[]{"Coordinates", s.coords(), "copycoords"});
         if (!s.biomeShort().isEmpty()) v.info.add(new String[]{"Biome", cap(s.biomeShort()), null});
