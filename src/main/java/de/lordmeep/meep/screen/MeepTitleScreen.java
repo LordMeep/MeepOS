@@ -53,6 +53,7 @@ public final class MeepTitleScreen extends MeepScreen {
     private PlayerFigure figure;
     private boolean editingName;
     private String nameBuffer = "";
+    private long inboxCheck;
     private long editStart;
 
     @Override
@@ -561,6 +562,12 @@ public final class MeepTitleScreen extends MeepScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         tickLayout(System.currentTimeMillis()); // jedes Bild, damit die Animation gleichmäßig läuft
+        // Inbox: bei offenen Tickets alle 2 Minuten still nachsehen (fetch begrenzt das selbst)
+        if (System.currentTimeMillis() - inboxCheck > 5_000) {
+            inboxCheck = System.currentTimeMillis();
+            de.lordmeep.meep.data.Inbox.fetch(false, n -> MeepToast.show("mail",
+                    n == 1 ? "The MeepOS team replied" : n + " new replies from the MeepOS team", "Open the letter in the top right to read it."), null);
+        }
         super.extractRenderState(g, mouseX, mouseY, delta);
         extractSplash(g);
         if (MeepSplash.menuAlpha() < 0.85f) return;

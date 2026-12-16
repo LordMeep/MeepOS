@@ -73,6 +73,7 @@ public class MeepInboxScreen extends MeepScreen {
     }
 
     private void refresh(boolean byHand) {
+        lastPoll = System.currentTimeMillis();
         model.checking = true;
         if (byHand) model.status = null;
         markDirty();
@@ -87,6 +88,27 @@ public class MeepInboxScreen extends MeepScreen {
             model.checking = false;
             reload();
             if (byHand && model.status == null && model.error == null) model.status = "No new replies.";
+            markDirty();
+        });
+    }
+
+    /** Solange die Inbox offen ist: alle 15 Sekunden still nach Antworten sehen */
+    private long lastPoll = System.currentTimeMillis();
+
+    @Override
+    public void tick() {
+        super.tick();
+        long now = System.currentTimeMillis();
+        if (now - lastPoll < 15_000 || model.checking || Inbox.openCount() == 0) return;
+        lastPoll = now;
+        Inbox.fetch(true, n -> {
+            reload();
+            if (model.selected != null) Inbox.markRead(model.selected.id);
+            reload();
+            model.scroll = 0;
+            markDirty();
+        }, () -> {
+            reload();
             markDirty();
         });
     }
@@ -146,7 +168,9 @@ public class MeepInboxScreen extends MeepScreen {
             } else if (res.equals("ok")) {
                 subject.setText("");
                 formText.setText("");
-                form.status = "Sent – but as plain feedback, because you already have " + Inbox.MAX_OPEN + " open tickets.";
+                // kein Ticket zurück: Limit erreicht – oder der Server hat die Inbox (noch) nicht eingerichtet
+                form.status = Inbox.canOpen() ? "Sent as feedback – but the inbox server didn't open a ticket. Please try again later."
+                        : "Sent – but as plain feedback, because you already have " + Inbox.MAX_OPEN + " open tickets.";
             } else {
                 form.error = res;
             }

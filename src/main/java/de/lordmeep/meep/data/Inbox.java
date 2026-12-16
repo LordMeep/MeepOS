@@ -155,8 +155,9 @@ public final class Inbox {
     public static void fetch(boolean force, Consumer<Integer> onNew, Runnable onDone) {
         String id;
         synchronized (Inbox.class) {
+            // ohne Erzwingen: höchstens alle 2 Minuten, und nach dem ersten Mal nur noch bei offenen Tickets
             boolean skip = !enabled() || box == null || TICKETS.isEmpty() || fetching
-                    || (!force && fetchedThisSession && System.currentTimeMillis() - lastFetch < 10 * 60_000);
+                    || (!force && fetchedThisSession && (System.currentTimeMillis() - lastFetch < 2 * 60_000 || openCount() == 0));
             if (skip) {
                 if (onDone != null) onGame(onDone);
                 return;
