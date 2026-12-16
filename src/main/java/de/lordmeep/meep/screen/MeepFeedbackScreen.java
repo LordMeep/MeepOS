@@ -69,6 +69,8 @@ public class MeepFeedbackScreen extends MeepScreen {
         if (model.rating > 0) m.put("rating", model.rating);
         m.put("message", text.text.trim());
         if (model.withName) m.put("player", model.name);
+        // Briefkasten-ID: damit das Team in der MeepOS-Inbox antworten kann (nur wenn die Inbox an ist)
+        if (de.lordmeep.meep.data.Inbox.enabled()) m.put("inbox", de.lordmeep.meep.data.Inbox.boxForSending());
         if (model.withMods) {
             var fl = FabricLoader.getInstance();
             m.put("meepos", fl.getModContainer("meepos").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?"));
@@ -106,6 +108,7 @@ public class MeepFeedbackScreen extends MeepScreen {
         }
         model.sending = true;
         String body = Json.write(payload());
+        String sentText = text.text.trim();
         model.error = null;
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -125,6 +128,7 @@ public class MeepFeedbackScreen extends MeepScreen {
             model.sending = false;
             if (res.equals("ok")) {
                 lastSent = System.currentTimeMillis();
+                if (de.lordmeep.meep.data.Inbox.enabled()) de.lordmeep.meep.data.Inbox.rememberFeedback(sentText);
                 model.sent = true; // Danke-Ansicht statt sofort schließen
             } else {
                 model.error = res;

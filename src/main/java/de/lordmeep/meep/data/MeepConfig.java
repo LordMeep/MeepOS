@@ -71,6 +71,8 @@ public final class MeepConfig {
     public static boolean devMode = false;
     /** Hauptmenü: nach ein paar Sekunden ohne Eingabe blendet alles bis auf den Gruß aus. */
     public static boolean calmMode = true;
+    /** Antworten vom Team auf Feedback (Brief-Knopf oben rechts) */
+    public static boolean inbox = true;
     /** Bevorzugter Name für die Begrüßung (leer = Accountname). */
     public static String displayName = "";
     /** Favorisierte Server (Adressen, klein geschrieben). */
@@ -193,6 +195,7 @@ public final class MeepConfig {
                 });
             devMode = bool(m, "devMode", false);
             calmMode = bool(m, "calmMode", true);
+            inbox = bool(m, "inbox", true);
             backgroundReload = bool(m, "backgroundReload", true);
             startSplash = bool(m, "startSplash", true);
             smoothScroll = bool(m, "smoothScroll", true);
@@ -280,6 +283,7 @@ public final class MeepConfig {
         m.put("serverPacks", new java.util.LinkedHashMap<>(serverPacks));
         m.put("devMode", devMode);
         m.put("calmMode", calmMode);
+        m.put("inbox", inbox);
         m.put("backgroundReload", backgroundReload);
         m.put("startSplash", startSplash);
         m.put("smoothScroll", smoothScroll);
@@ -313,6 +317,7 @@ public final class MeepConfig {
         lightweight = false;
         highQuality = false;
         calmMode = true;
+        inbox = true;
         backgroundReload = true;
         startSplash = true;
         save();

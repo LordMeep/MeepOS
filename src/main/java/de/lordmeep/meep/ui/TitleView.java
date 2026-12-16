@@ -57,6 +57,9 @@ public final class TitleView {
         public float cards = 1f;
         /** Kleiner Kalender unter der Uhr */
         public boolean calOpen;
+        /** Brief-Knopf ganz oben rechts (Inbox) und wie viele Antworten ungelesen sind */
+        public boolean inbox;
+        public int inboxUnread;
         public CalendarView.State cal;
         public java.time.LocalDate today = java.time.LocalDate.now();
         public java.time.YearMonth calMonth = java.time.YearMonth.now();
@@ -154,11 +157,17 @@ public final class TitleView {
 
     private static void topRight(Ui u, Model m) {
         double vw = u.f.vw;
-        // Uhr oben rechts
+        double right = vw - 36; // rechte Kante der Knopfreihe
+        // Brief-Knopf (Inbox) ganz rechts
+        if (m.inbox) {
+            inboxButton(u, m, right - 36);
+            right -= 36 + 10;
+        }
+        // Uhr
         if (Theme.showClock && !m.clock.isEmpty()) {
             Font cf = Fonts.inter(Fonts.SEMIBOLD, 13);
             double w = u.width(m.clock, cf) + 44;
-            double x = vw - 36 - w, cy = 36 + 18; // Mitte der Pille
+            double x = right - w, cy = 36 + 18; // Mitte der Pille
             float p = Math.max(u.hp("clock"), m.calOpen ? 1f : 0f);
             u.rr(x, 36, w, 36, 12, c(Ui.mix(0x0a0d13, 0x1a2130, p), 0.62f + 0.2f * p));
             u.strokeRr(x, 36, w, 36, 12, m.calOpen ? c(lighten(Theme.accent().c1()), 0.5f) : c(0xffffff, 0.08f + 0.08f * p));
@@ -168,8 +177,28 @@ public final class TitleView {
             u.g.fill(new java.awt.geom.Ellipse2D.Double(x + 14, cy - 4, 8, 8));
             u.textMid(m.clock, x + 32, cy, cf, c(TEXT));
             u.hit("clock", x, 36, w, 36, 12);
+            right = x - 10;
         }
-        if (m.vibe) vibeButton(u, m, Theme.showClock && !m.clock.isEmpty() ? vw - 36 - (u.width(m.clock, Fonts.inter(Fonts.SEMIBOLD, 13)) + 44) - 10 - 36 : vw - 36 - 36);
+        if (m.vibe) vibeButton(u, m, right - 36);
+    }
+
+    /** Runder Knopf mit Brief; ungelesene Antworten als kleiner Punkt in der Akzentfarbe. */
+    private static void inboxButton(Ui u, Model m, double x) {
+        double y = 36, s = 36;
+        float p = u.hp("inbox");
+        boolean news = m.inboxUnread > 0;
+        Theme.Accent a = Theme.accent();
+        u.rr(x, y, s, s, 18, c(Ui.mix(0x0a0d13, 0x1a2130, p), 0.62f + 0.2f * p));
+        u.strokeRr(x, y, s, s, 18, news ? c(lighten(a.c1()), 0.55f) : c(0xffffff, 0.08f + 0.08f * p));
+        u.drawIcon("mail", x + 9, y + 9, 18, c(news ? TEXT_BRIGHT : TEXT), 2f);
+        if (news) {
+            double d = 11, dx = x + s - d + 1, dy = y - 1;
+            u.g.setPaint(c(0x0a0d13, 0.9f));
+            u.g.fill(new java.awt.geom.Ellipse2D.Double(dx - 2, dy - 2, d + 4, d + 4));
+            u.g.setPaint(c(lighten(a.c1())));
+            u.g.fill(new java.awt.geom.Ellipse2D.Double(dx, dy, d, d));
+        }
+        u.hit("inbox", x, y, s, s, 18);
     }
 
     /** Name unter „Welcome back," – anklickbar, wird dann zum Eingabefeld. */

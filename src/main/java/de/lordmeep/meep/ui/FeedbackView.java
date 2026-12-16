@@ -142,7 +142,8 @@ public final class FeedbackView {
         String title = "Thank you!";
         u.text(title, mx - u.width(title, tf) / 2, cy + r + 24, tf, c(TEXT_BRIGHT));
         String l1 = "Your feedback has been delivered.";
-        String l2 = "I read every message – it really helps make MeepOS better.";
+        String l2 = de.lordmeep.meep.data.Inbox.enabled() ? "I read every message. If I answer, you'll find it in your inbox (the letter in the main menu)."
+                : "I read every message – it really helps make MeepOS better.";
         u.text(l1, mx - u.width(l1, sf) / 2, cy + r + 66, sf, c(SOFT));
         u.text(l2, mx - u.width(l2, sf) / 2, cy + r + 88, sf, c(MUTED));
 

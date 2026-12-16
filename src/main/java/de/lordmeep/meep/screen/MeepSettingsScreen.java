@@ -774,6 +774,8 @@ public class MeepSettingsScreen extends MeepScreen {
                 () -> MeepConfig.showPlayer = !MeepConfig.showPlayer));
         menu.rows.add(meepToggle("clock", "Clock", "Date and time in the top right corner.", de.lordmeep.meep.ui.Theme.showClock, true,
                 () -> de.lordmeep.meep.ui.Theme.showClock = !de.lordmeep.meep.ui.Theme.showClock));
+        menu.rows.add(meepToggle("inbox", "Inbox", "Replies from the MeepOS team to your feedback, behind the letter button in the top right. MeepOS only checks for replies if you have sent something. Off: nothing is checked and the button is hidden.",
+                MeepConfig.inbox, true, () -> MeepConfig.inbox = !MeepConfig.inbox));
         menu.rows.add(meepToggle("clock24", "24-hour time", "Show times like 17:30 instead of 5:30 PM – everywhere in MeepOS: clock, calendar, chat, notes and screenshots.",
                 MeepConfig.clock24, false, () -> MeepConfig.clock24 = !MeepConfig.clock24));
         menu.rows.add(meepToggle("continue", "\"Continue playing\" card", "Jump back into the world or server you played last.", de.lordmeep.meep.ui.Theme.showContinue, true,

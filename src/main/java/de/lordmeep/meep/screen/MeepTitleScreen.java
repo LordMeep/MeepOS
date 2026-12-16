@@ -83,6 +83,9 @@ public final class MeepTitleScreen extends MeepScreen {
             mouseVY = minecraft.mouseHandler.ypos() * frame.vh / Math.max(1, minecraft.getWindow().getScreenHeight());
         } catch (Throwable ignored) {
         }
+        // Inbox: einmal nachsehen, ob das Team geantwortet hat (nur wenn schon mal etwas gesendet wurde)
+        de.lordmeep.meep.data.Inbox.fetch(false, n -> MeepToast.show("mail",
+                n == 1 ? "The MeepOS team replied" : n + " new replies from the MeepOS team", "Open the letter in the top right to read it."));
         if (figure == null) {
             try {
                 figure = new PlayerFigure(minecraft);
@@ -117,7 +120,8 @@ public final class MeepTitleScreen extends MeepScreen {
     @Override
     protected String redrawKey() {
         String key = LocalDateTime.now().format(CLOCK) + de.lordmeep.meep.ui.Fmt.time(LocalDateTime.now()) + "|" + vibeMenuOpen() + MeepConfig.vibeVolume + MeepConfig.vibe + "|" + accountsOpen + addConfirm + (System.currentTimeMillis() - codeCopiedAt < 2200) + flowKey()
-                + minecraft.getUser().getName() + "|" + Math.round(sideP * 300) + "|" + Math.round(calmP * 300) + "|" + Math.round(cardsP * 300) + "|" + cal.key();
+                + minecraft.getUser().getName() + "|" + Math.round(sideP * 300) + "|" + Math.round(calmP * 300) + "|" + Math.round(cardsP * 300) + "|" + cal.key()
+                + "|" + de.lordmeep.meep.data.Inbox.enabled() + de.lordmeep.meep.data.Inbox.unread();
         return editingName ? key + "|" + nameBuffer + "|" + caretOn() : key;
     }
 
@@ -778,6 +782,8 @@ public final class MeepTitleScreen extends MeepScreen {
             m.todayDetails = Fmt.num(today.mined) + " blocks · " + Fmt.km(today.cm) + " · " + today.deaths + (today.deaths == 1 ? " death" : " deaths");
         }
         m.vibe = !MeepConfig.vibe.equals("none");
+        m.inbox = de.lordmeep.meep.data.Inbox.enabled();
+        m.inboxUnread = m.inbox ? de.lordmeep.meep.data.Inbox.unread() : 0;
         m.vibeVolume = MeepConfig.vibeVolume;
         m.vibeMenu = vibeMenuOpen();
         fillAccounts(m);
@@ -841,6 +847,7 @@ public final class MeepTitleScreen extends MeepScreen {
             }
             case "vibe:mute" -> toggleVibeMute();
             case "clock" -> openCalendar(!cal.open);
+            case "inbox" -> minecraft.gui.setScreen(new MeepInboxScreen(this));
             case "account" -> {
                 accountsOpen = !accountsOpen;
                 addConfirm = false;

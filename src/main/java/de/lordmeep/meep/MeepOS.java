@@ -72,6 +72,7 @@ public final class MeepOS implements ClientModInitializer {
         de.lordmeep.meep.data.Reminders.load(FabricLoader.getInstance().getConfigDir());
         ClientTickEvents.END_CLIENT_TICK.register(de.lordmeep.meep.data.Reminders::tick);
         de.lordmeep.meep.data.Calendar.load(FabricLoader.getInstance().getConfigDir());
+        de.lordmeep.meep.data.Inbox.load(FabricLoader.getInstance().getConfigDir());
         de.lordmeep.meep.screen.ReminderCards.load();
         de.lordmeep.meep.data.HudLayout.load(FabricLoader.getInstance().getConfigDir());
         ClientTickEvents.END_CLIENT_TICK.register(de.lordmeep.meep.data.Calendar::tick);

@@ -115,6 +115,7 @@ public final class Icons {
         DEFS.put("flag", new String[]{"M5 21V4h12l-2 4 2 4H5"});
         DEFS.put("pin-note", new String[]{"M12 17v5M8 3h8l-1 6 3 3H6l3-3z"});
         DEFS.put("pencil", new String[]{"M4 20h4L19 9l-4-4L4 16v4"});
+        DEFS.put("mail", new String[]{"r:3,5,18,14,2.5", "M4 7.5l8 5.5 8-5.5"});
         DEFS.put("send", new String[]{"M4 12l16-8-6 16-2-6z"});
         DEFS.put("heading", new String[]{"M6 4v16M18 4v16M6 12h12"});
         DEFS.put("clock", new String[]{"c:12,12,9", "M12 7v5l3 2"});
