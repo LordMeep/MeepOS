@@ -6,23 +6,29 @@ import de.lordmeep.meep.ui.TextField;
 import de.lordmeep.meep.ui.Ui;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Inbox: Antworten vom MeepOS-Team lesen und darauf antworten. */
+/** Inbox: eigene Tickets mit dem MeepOS-Team – lesen, antworten, schließen, neue öffnen. */
 public class MeepInboxScreen extends MeepScreen {
 
     private static long lastSent;
+    /** zuletzt angesehenes Ticket (bleibt beim Wiederöffnen gewählt) */
+    private static String lastSelected;
 
     private final Screen parent;
     private final InboxView.Model model = new InboxView.Model();
+    private final TextField subject = new TextField();
     private final TextField text = new TextField();
 
     public MeepInboxScreen(Screen parent) {
         super("Inbox");
         this.parent = parent;
+        subject.maxLength = 80;
+        subject.placeholder = "e.g. My notes are gone after an update";
         text.multiline = true;
         text.enterNewline = true;
         text.maxLength = 2000;
-        text.placeholder = "Write a message to the MeepOS team…";
+        fields.put("f:subject", subject);
         fields.put("f:text", text);
+        model.subject = subject;
         model.text = text;
     }
 
@@ -30,42 +36,61 @@ public class MeepInboxScreen extends MeepScreen {
     protected void init() {
         super.init();
         reload();
-        Inbox.markAllRead();
-        if (focusedField == null) focus(text);
+        if (model.selected == null && lastSelected != null) select(Inbox.ticket(lastSelected));
+        else if (model.selected == null && !model.tickets.isEmpty()) {
+            // ungelesenes Ticket zuerst, sonst das neueste
+            Inbox.Ticket pick = model.tickets.stream().filter(t -> t.unread > 0).findFirst().orElse(model.tickets.get(0));
+            select(pick);
+        } else {
+            select(model.selected);
+        }
         refresh(false);
     }
 
     private void reload() {
-        model.messages = Inbox.messages();
+        model.tickets = Inbox.tickets();
+        if (model.selected != null) model.selected = Inbox.ticket(model.selected.id);
+    }
+
+    private void select(Inbox.Ticket t) {
+        model.selected = t;
+        model.scroll = 0;
+        model.error = null;
+        model.status = null;
+        model.confirmClose = false;
+        lastSelected = t == null ? null : t.id;
+        if (t != null) Inbox.markRead(t.id);
+        text.placeholder = t == null ? "Describe it as well as you can – what happened, what you expected, what you tried…" : "Write a reply…";
+        reload();
+        focus(t == null ? subject : text);
+        markDirty();
     }
 
     private void refresh(boolean byHand) {
         model.checking = true;
-        model.status = null;
+        if (byHand) model.status = null;
         markDirty();
-        Inbox.fetch(true, n -> {
+        Inbox.fetch(byHand, n -> {
+            reload();
+            if (model.selected != null) Inbox.markRead(model.selected.id);
             reload();
             model.scroll = 0;
-            if (minecraft.gui.screen() == this) Inbox.markAllRead();
+            model.status = n == 1 ? "1 new reply." : n + " new replies.";
+            markDirty();
+        }, () -> {
+            model.checking = false;
+            reload();
+            if (byHand && model.status == null && model.error == null) model.status = "No new replies.";
             markDirty();
         });
-        // fetch meldet sich nur bei neuen Nachrichten – den Knopf nach kurzer Zeit wieder freigeben
-        new Thread(() -> {
-            try {
-                Thread.sleep(1500);
-            } catch (InterruptedException ignored) {
-            }
-            minecraft.execute(() -> {
-                model.checking = false;
-                if (byHand && Inbox.unread() == 0 && model.error == null) model.status = "No new replies.";
-                markDirty();
-            });
-        }, "MeepOS-Inbox").start();
     }
 
     @Override
     protected String redrawKey() {
-        return model.messages.size() + "|" + model.sending + model.checking + model.error + model.status + text.text.isBlank() + "|" + Math.round(model.scroll);
+        StringBuilder k = new StringBuilder();
+        for (Inbox.Ticket t : model.tickets) k.append(t.id).append(t.open).append(t.unread).append(t.messages.size()).append(',');
+        return k + "|" + (model.selected == null ? "-" : model.selected.id) + model.sending + model.checking + model.confirmClose + model.error + model.status
+                + subject.text.isBlank() + text.text.isBlank() + "|" + Math.round(model.scroll) + Inbox.canOpen();
     }
 
     @Override
@@ -75,43 +100,100 @@ public class MeepInboxScreen extends MeepScreen {
 
     @Override
     protected boolean onScroll(double vx, double vy, double amount) {
-        if (model.maxScroll <= 0) return false;
-        if (vx < model.listX || vx > model.listX + model.listW || vy < model.listY || vy > model.listY + model.listH) return false;
+        if (model.selected == null || model.maxScroll <= 0) return false;
+        if (vx < model.threadX || vx > model.threadX + model.threadW || vy < model.threadY || vy > model.threadY + model.threadH) return false;
         model.scroll = Math.max(0, Math.min(model.maxScroll, model.scroll + amount * 40));
         return true;
     }
 
-    private void send() {
-        String msg = text.text.trim();
-        if (model.sending || msg.isEmpty()) return;
-        if (System.currentTimeMillis() - lastSent < 20_000) {
-            model.status = "Please wait a few seconds before sending another message.";
+    private boolean tooFast() {
+        if (System.currentTimeMillis() - lastSent < 10_000) {
+            model.status = "Please wait a few seconds before sending again.";
             markDirty();
-            return;
+            return true;
         }
+        return false;
+    }
+
+    private void openTicket() {
+        String s = subject.text.trim(), msg = text.text.trim();
+        if (model.sending || s.isEmpty() || msg.isEmpty() || !Inbox.canOpen() || tooFast()) return;
         model.sending = true;
         model.error = null;
         model.status = null;
         markDirty();
-        Inbox.send(msg, null, res -> {
+        Inbox.open(s, msg, null, res -> {
+            model.sending = false;
+            if (res.startsWith("!")) {
+                model.error = res.substring(1);
+            } else {
+                lastSent = System.currentTimeMillis();
+                subject.setText("");
+                text.setText("");
+                reload();
+                select(Inbox.ticket(res));
+                model.status = "Ticket opened. You'll find the answer here.";
+            }
+            markDirty();
+        });
+    }
+
+    private void send() {
+        Inbox.Ticket t = model.selected;
+        String msg = text.text.trim();
+        if (t == null || !t.open || model.sending || msg.isEmpty() || tooFast()) return;
+        model.sending = true;
+        model.error = null;
+        model.status = null;
+        markDirty();
+        Inbox.send(t.id, msg, null, res -> {
             model.sending = false;
             if (res.equals("ok")) {
                 lastSent = System.currentTimeMillis();
                 text.setText("");
-                reload();
                 model.scroll = 0;
-                model.status = "Sent. You'll find the answer here.";
+                model.status = "Sent.";
             } else {
                 model.error = res;
             }
+            reload();
+            markDirty();
+        });
+    }
+
+    private void closeTicket() {
+        Inbox.Ticket t = model.selected;
+        if (t == null || !t.open || model.sending) return;
+        model.sending = true;
+        model.confirmClose = false;
+        markDirty();
+        Inbox.close(t.id, res -> {
+            model.sending = false;
+            if (res.equals("ok")) {
+                text.setText("");
+                model.status = null;
+                model.error = null;
+            } else {
+                model.error = res;
+            }
+            reload();
             markDirty();
         });
     }
 
     @Override
     protected void onAction(String id) {
+        if (id.startsWith("t:")) {
+            select(Inbox.ticket(id.substring(2)));
+            return;
+        }
         switch (id) {
+            case "new" -> select(null);
+            case "open" -> openTicket();
             case "send" -> send();
+            case "close" -> model.confirmClose = true;
+            case "close:no" -> model.confirmClose = false;
+            case "close:yes" -> closeTicket();
             case "refresh" -> refresh(true);
             case "back", "back:crumb" -> onClose();
             default -> {

@@ -99,6 +99,20 @@ public class MeepFeedbackScreen extends MeepScreen {
         return sb.toString();
     }
 
+    /** Betreff für das Ticket in der Inbox: Art + Anfang des Texts */
+    private String ticketSubject(String text) {
+        String label = "Feedback";
+        for (String[] k : FeedbackView.KINDS) if (k[0].equals(model.kind)) label = switch (k[0]) {
+            case "bug" -> "Bug";
+            case "idea" -> "Idea";
+            case "praise" -> "Praise";
+            default -> "Feedback";
+        };
+        String first = text.strip().split("\\R", 2)[0];
+        if (first.length() > 48) first = first.substring(0, 47).stripTrailing() + "…";
+        return label + ": " + first;
+    }
+
     private void send() {
         if (model.sending || text.text.isBlank()) return;
         if (System.currentTimeMillis() - lastSent < 60_000) {
@@ -115,7 +129,13 @@ public class MeepFeedbackScreen extends MeepScreen {
                 HttpRequest req = HttpRequest.newBuilder(URI.create(MeepOS.FEEDBACK_ENDPOINT)).timeout(Duration.ofSeconds(12))
                         .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
                 HttpResponse<String> r = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build().send(req, HttpResponse.BodyHandlers.ofString());
-                return r.statusCode() / 100 == 2 ? "ok" : "server";
+                if (r.statusCode() / 100 != 2) return "server";
+                // mit Inbox: der Server sagt, welches Ticket daraus wurde
+                try {
+                    if (Json.parse(r.body()) instanceof Map<?, ?> res && res.get("ticket") instanceof String id) return "ticket:" + id;
+                } catch (Exception ignored) {
+                }
+                return "ok";
             } catch (java.net.UnknownHostException | java.net.ConnectException | java.net.http.HttpConnectTimeoutException e) {
                 return "offline"; // kein Internet / Adresse nicht auflösbar / keine Verbindung
             } catch (Exception e) {
@@ -126,9 +146,9 @@ public class MeepFeedbackScreen extends MeepScreen {
             }
         }).thenAccept(res -> minecraft.execute(() -> {
             model.sending = false;
-            if (res.equals("ok")) {
+            if (res.equals("ok") || res.startsWith("ticket:")) {
                 lastSent = System.currentTimeMillis();
-                if (de.lordmeep.meep.data.Inbox.enabled()) de.lordmeep.meep.data.Inbox.rememberFeedback(sentText);
+                if (res.startsWith("ticket:")) de.lordmeep.meep.data.Inbox.addTicket(res.substring(7), ticketSubject(sentText), sentText);
                 model.sent = true; // Danke-Ansicht statt sofort schließen
             } else {
                 model.error = res;

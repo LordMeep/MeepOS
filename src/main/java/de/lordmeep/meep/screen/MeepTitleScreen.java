@@ -85,7 +85,7 @@ public final class MeepTitleScreen extends MeepScreen {
         }
         // Inbox: einmal nachsehen, ob das Team geantwortet hat (nur wenn schon mal etwas gesendet wurde)
         de.lordmeep.meep.data.Inbox.fetch(false, n -> MeepToast.show("mail",
-                n == 1 ? "The MeepOS team replied" : n + " new replies from the MeepOS team", "Open the letter in the top right to read it."));
+                n == 1 ? "The MeepOS team replied" : n + " new replies from the MeepOS team", "Open the letter in the top right to read it."), null);
         if (figure == null) {
             try {
                 figure = new PlayerFigure(minecraft);
