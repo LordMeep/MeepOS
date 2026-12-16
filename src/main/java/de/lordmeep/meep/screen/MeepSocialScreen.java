@@ -378,11 +378,18 @@ public class MeepSocialScreen extends MeepScreen {
         double k = width / frame.vw;
         g.enableScissor((int) Math.round(listClip[0] * k), (int) Math.round(listClip[1] * k), (int) Math.round((listClip[0] + listClip[2]) * k),
                 (int) Math.round((listClip[1] + listClip[3]) * k));
+        // genau an die Stelle der Zeile, ohne auf ganze GUI-Pixel zu runden – sonst springen die Köpfe beim Scrollen
+        // gegenüber dem Text (bei GUI-Größe 2 um bis zu 2 echte Pixel)
         for (Face f : new ArrayList<>(faces)) {
-            int size = (int) Math.round(f.size * k);
+            float px = (float) (f.x * k), py = (float) (f.y * k), sz = (float) (f.size * k);
             try {
-                PlayerFaceExtractor.extractRenderState(g, f.skin.get(), (int) Math.round(f.x * k), (int) Math.round(f.y * k), size);
+                g.pose().pushMatrix();
+                g.pose().translate(px, py);
+                g.pose().scale(sz / 64f, sz / 64f);
+                PlayerFaceExtractor.extractRenderState(g, f.skin.get(), 0, 0, 64);
             } catch (Throwable ignored) {
+            } finally {
+                g.pose().popMatrix();
             }
         }
         g.disableScissor();

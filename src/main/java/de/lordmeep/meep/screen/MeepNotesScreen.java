@@ -292,6 +292,9 @@ public class MeepNotesScreen extends MeepScreen {
         fields.put("f:cell", cellTf);
         fields.put("f:skname", skName);
         fields.put("f:sktext", skText);
+        fields.put("f:cpx", cpX);
+        fields.put("f:cpy", cpY);
+        fields.put("f:cpz", cpZ);
         compose.multiline = true;
         compose.maxLength = 4000;
         NotebookView.resolver = RESOLVER;
@@ -1020,7 +1023,7 @@ public class MeepNotesScreen extends MeepScreen {
         if (fl > 0) return "flash" + Math.round(fl * 60) + System.nanoTime(); // während des Aufleuchtens jedes Bild neu
         int n = 0;
         for (Notebook.Folder f : Notebook.allFolders()) n += f.channels.size() * 31 + f.name.hashCode();
-        return (channel == null ? "-" : channel.key() + channel.entries.size() + channel.name) + "|" + n + nbHeading + nbAttachPos + nbAttachOpen + nbShots + "|" + msgSel + dragActive + dropId + dropZone + (dragActive ? Math.round(dragX) + "," + Math.round(dragY) : "") + "|" + pickOpen + pickSel + pickScroll + "|" + acList.size() + acIndex + compose.caret + "|" + linkOpen + linkScroll + "|" + (tResize == null ? "" : tResize[0] + "" + tResize[2] + System.identityHashCode(tableEntry((String) tResize[0]) == null ? null : tableEntry((String) tResize[0]).colW) + (tableEntry((String) tResize[0]) == null ? "" : String.valueOf(tableEntry((String) tResize[0]).colW) + tableEntry((String) tResize[0]).rowH)) + "|" + tablePick + cellEntry + cellR + cellC + cellTf.text + cellTf.caret + cellTf.anchor + (cellTf.focused && cellTf.caretVisible(System.currentTimeMillis()))
+        return (channel == null ? "-" : channel.key() + channel.entries.size() + channel.name) + "|" + n + nbHeading + nbAttachPos + nbAttachOpen + nbShots + "|" + msgSel + dragActive + dropId + dropZone + (dragActive ? Math.round(dragX) + "," + Math.round(dragY) : "") + "|" + pickOpen + pickSel + pickScroll + "|" + acList.size() + acIndex + compose.caret + "|" + linkOpen + linkScroll + "|" + (tResize == null ? "" : tResize[0] + "" + tResize[2] + System.identityHashCode(tableEntry((String) tResize[0]) == null ? null : tableEntry((String) tResize[0]).colW) + (tableEntry((String) tResize[0]) == null ? "" : String.valueOf(tableEntry((String) tResize[0]).colW) + tableEntry((String) tResize[0]).rowH)) + "|" + coordOpen + coordDim + coordError + cpX.text + cpY.text + cpZ.text + "|" + tablePick + cellEntry + cellR + cellC + cellTf.text + cellTf.caret + cellTf.anchor + (cellTf.focused && cellTf.caretVisible(System.currentTimeMillis()))
                 + nbConfirmDel + nbEditing + nbRenaming + "|" + compose.text + compose.focused + compose.caret + compose.anchor
                 + (compose.focused && compose.caretVisible(System.currentTimeMillis())) + "|" + nsearch.text + nsearch.focused + nsearch.caret
                 + (nsearch.focused && nsearch.caretVisible(System.currentTimeMillis())) + nrename.text + nrename.caret + (nrename.focused && nrename.caretVisible(System.currentTimeMillis()))
@@ -1232,6 +1235,12 @@ public class MeepNotesScreen extends MeepScreen {
             m.dragIcon = pressId.startsWith("msg:") ? "message" : pressId.startsWith("nb:folder:") ? "folder" : "message";
         }
         m.tablePick = tablePick;
+        m.coordOpen = coordOpen;
+        m.coordX = cpX;
+        m.coordY = cpY;
+        m.coordZ = cpZ;
+        m.coordDim = coordDim;
+        m.coordError = coordError;
         if (cellEntry != null && !cellTf.focused) stopCell(); // Klick woandershin übernimmt die Zelle
         if (linkOpen) {
             m.linkOpen = true;
@@ -1464,9 +1473,81 @@ public class MeepNotesScreen extends MeepScreen {
         markDirty();
     }
 
+    // ---------- Koordinaten mitten im Text: [pos x y z dimension]
+
+    private void openCoords() {
+        coordOpen = true;
+        coordError = null;
+        coordCaret = Math.min(compose.caret, compose.text.length());
+        tablePick = false;
+        focus(cpX);
+        markDirty();
+    }
+
+    private void closeCoords() {
+        coordOpen = false;
+        coordError = null;
+        focus(compose);
+        markDirty();
+    }
+
+    private void coordAction(String r) {
+        Minecraft mc = Minecraft.getInstance();
+        if (r.startsWith("dim:")) {
+            coordDim = r.substring(4);
+        } else switch (r) {
+            case "here" -> {
+                if (mc.player != null && mc.level != null) {
+                    cpX.setText(String.valueOf(mc.player.getBlockX()));
+                    cpY.setText(String.valueOf(mc.player.getBlockY()));
+                    cpZ.setText(String.valueOf(mc.player.getBlockZ()));
+                    String d = mc.level.dimension().identifier().toString();
+                    coordDim = d.endsWith("the_nether") ? "nether" : d.endsWith("the_end") ? "end" : "overworld";
+                    coordError = null;
+                }
+            }
+            case "cancel" -> closeCoords();
+            case "insert" -> {
+                Integer x = num(cpX.text, 30_000_000), y = num(cpY.text, 4096), z = num(cpZ.text, 30_000_000);
+                if (x == null || z == null || (y == null && !cpY.text.isBlank())) {
+                    coordError = "Use whole numbers, like 120 64 -300";
+                    markDirty();
+                    return;
+                }
+                if (y == null) y = 64;
+                String ins = "[pos " + x + " " + y + " " + z + " " + coordDim + "] ";
+                int caret = Math.min(coordCaret, compose.text.length());
+                String before = compose.text.substring(0, caret);
+                if (!before.isEmpty() && !before.endsWith(" ") && !before.endsWith("\n")) ins = " " + ins;
+                compose.text = before + ins + compose.text.substring(caret);
+                compose.caret = compose.anchor = caret + ins.length();
+                cpX.setText("");
+                cpY.setText("");
+                cpZ.setText("");
+                closeCoords();
+            }
+            default -> {
+            }
+        }
+        markDirty();
+    }
+
+    private static Integer num(String s, int limit) {
+        try {
+            int v = Integer.parseInt(s.strip().replace("~", ""));
+            return Math.abs(v) <= limit ? v : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private void nbAction(String a) {
         if (!a.startsWith("del:")) nbConfirmDel = null;
         if (!a.equals("attach") && !a.startsWith("att:")) nbAttachOpen = false;
+        if (coordOpen && !a.startsWith("cp:") && !a.startsWith("att:")) {
+            coordOpen = false;
+            coordError = null;
+        }
         int c = a.indexOf(':');
         String k = c > 0 ? a.substring(0, c) : a, r = c > 0 ? a.substring(c + 1) : "";
         Minecraft mc = Minecraft.getInstance();
@@ -1527,6 +1608,10 @@ public class MeepNotesScreen extends MeepScreen {
                 switch (r) {
                     case "pos" -> nbAttachPos = !nbAttachPos;
                     case "heading" -> nbHeading = !nbHeading;
+                    case "coords" -> {
+                        openCoords();
+                        return;
+                    }
                     case "table" -> {
                         tablePick = true;
                         markDirty();
@@ -1565,6 +1650,12 @@ public class MeepNotesScreen extends MeepScreen {
                 focus(compose);
             }
             case "nopos" -> nbAttachPos = false;
+            case "cp" -> coordAction(r);
+            case "ipos" -> {
+                String c3 = r.replace(',', ' ');
+                mc.keyboardHandler.setClipboard(c3);
+                flash("Copied " + c3, true);
+            }
             case "noshot" -> {
                 nbShots.clear();
                 nbSketches.clear();
@@ -2018,6 +2109,20 @@ public class MeepNotesScreen extends MeepScreen {
                 }
                 editCell(cellEntry, r, c);
             }
+            return true;
+        }
+        if (coordOpen && key == InputConstants.KEY_ESCAPE) {
+            closeCoords();
+            return true;
+        }
+        if (coordOpen && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
+            coordAction("insert");
+            return true;
+        }
+        if (coordOpen && key == InputConstants.KEY_TAB) {
+            TextField next = focusedField == cpX ? cpY : focusedField == cpY ? cpZ : cpX;
+            focus(next);
+            markDirty();
             return true;
         }
         if (tablePick && key == InputConstants.KEY_ESCAPE) {
@@ -2864,6 +2969,12 @@ public class MeepNotesScreen extends MeepScreen {
     private String cellEntry;
     private int cellR = -1, cellC = -1;
     private boolean tablePick;
+    // Koordinaten mitten im Text
+    private boolean coordOpen;
+    private String coordDim = "overworld", coordError;
+    private final TextField cpX = new TextField("", "0", 9), cpY = new TextField("", "64", 6), cpZ = new TextField("", "0", 9);
+    /** Cursor im Eingabefeld, als das Menü aufging (dort wird eingefügt) */
+    private int coordCaret;
 
     private Notebook.Entry tableEntry(String id) {
         Object[] f = findEntry(id);

@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
 /**
  * Formatierter Notiztext – für Nachrichten und (live) für das Eingabefeld, ähnlich wie Discord.
  * <ul>
- * <li>{@code :cobblestone 3000} Item/Mob mit Anzahl, {@code @Spieler}, {@code [[chat-pfad]]} Chat-Verweis</li>
+ * <li>{@code :cobblestone 3000} Item/Mob mit Anzahl, {@code @Spieler}, {@code [[chat-pfad]]} Chat-Verweis,
+ * {@code [pos 120 64 -300 nether]} Koordinaten (Dimension optional)</li>
  * <li>{@code - }/{@code * } Stichpunkt, {@code 1. } Nummer, {@code [ ] }/{@code [x] } Checkbox, {@code -# } Fußnote</li>
  * <li>{@code **fett**}, {@code *kursiv*}</li>
  * </ul>
@@ -24,7 +25,8 @@ public final class RichText {
     public static final Pattern TOKEN = Pattern.compile(
             "(?<![\\w:/]):([a-z0-9_.\\-]+(?::[a-z0-9_./\\-]+)?)(?:\\s*[x×*](\\d{1,7})(?![\\w])|[ \\t]+(\\d{1,7})(?![\\w.:,]))?"
                     + "|(?<![\\w@])@([A-Za-z0-9_]{3,16})"
-                    + "|\\[\\[([^\\]\\n]{1,120})\\]\\]");
+                    + "|\\[\\[([^\\]\\n]{1,120})\\]\\]"
+                    + "|\\[pos[ :]+(-?\\d{1,8})[ ,]+(-?\\d{1,5})[ ,]+(-?\\d{1,8})(?:[ ,]+(overworld|nether|end))?\\]");
     private static final Pattern BOLD = Pattern.compile("\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*");
     private static final Pattern ITALIC = Pattern.compile("(?<![*\\w])\\*(?=[^\\s*])(.+?)(?<=[^\\s*])\\*(?![*\\w])");
     private static final Pattern CHECK = Pattern.compile("^\\[( |x|X)?\\]\\s");
@@ -44,7 +46,7 @@ public final class RichText {
     }
 
     // Arten
-    public static final int TEXT = 0, ITEM = 1, MENTION = 2, LINK = 3, BULLET_K = 4, NUMBER_K = 5, CHECK_K = 6, MARK = 7, INDENT = 8;
+    public static final int TEXT = 0, ITEM = 1, MENTION = 2, LINK = 3, BULLET_K = 4, NUMBER_K = 5, CHECK_K = 6, MARK = 7, INDENT = 8, POS = 9;
     // Stile
     public static final int S_BOLD = 1, S_ITALIC = 2, S_SMALL = 4, S_DONE = 8;
 
@@ -386,6 +388,18 @@ public final class RichText {
             c.kind = MENTION;
             c.text = "@" + tm.group(4);
             c.w = u.width(c.text, chipFont()) + 14;
+        } else if (tm.group(6) != null) {
+            c.kind = POS;
+            c.name = tm.group(6) + " " + tm.group(7) + " " + tm.group(8); // zum Kopieren
+            c.text = tm.group(6) + " · " + tm.group(7) + " · " + tm.group(8);
+            String d = tm.group(9);
+            c.sub = d == null ? null : switch (d) {
+                case "nether" -> "Nether";
+                case "end" -> "The End";
+                default -> "Overworld";
+            };
+            c.icon = d == null ? "overworld" : d;
+            c.w = 8 + 12 + 5 + u.width(c.text, chipFont()) + 9 + (c.sub != null ? u.width(c.sub, chipSmall()) + 6 : 0);
         } else {
             c.kind = LINK;
             String key = tm.group(5).strip();

@@ -67,6 +67,10 @@ public final class NotebookView {
         public String flashId;
         public float flash;
         public boolean tablePick;
+        /** Koordinaten-Eingabe (Anhang-Menü › Coordinates…) */
+        public boolean coordOpen;
+        public TextField coordX, coordY, coordZ;
+        public String coordDim = "overworld", coordError;
         /** Suchfilter-Chips: {token, label, aktiv 1/0} */
         public List<String[]> filters = new ArrayList<>();
         // Chat verlinken
@@ -552,6 +556,21 @@ public final class NotebookView {
                 case RichText.MENTION -> {
                     u.rr(rx, cy - RichText.CHIP_H / 2, r.w, RichText.CHIP_H, 7, c(a.c1(), 0.16f));
                     u.textMid(r.text, rx + 7, cy, cf, c(lighten(a.c1())));
+                }
+                case RichText.POS -> {
+                    // Koordinaten mitten im Text – Klick kopiert sie
+                    String id = "nb:ipos:" + r.name.replace(' ', ',');
+                    boolean live = msgId != null && !msgId.equals("-");
+                    float p = live ? u.hp(id) : 0f;
+                    double y0 = cy - RichText.CHIP_H / 2;
+                    int col = "nether".equals(r.icon) ? 0xf87171 : "end".equals(r.icon) ? 0xc084fc : 0x4ade80;
+                    u.rr(rx, y0, r.w, RichText.CHIP_H, 7, c(col, 0.12f + 0.08f * p));
+                    u.strokeRr(rx, y0, r.w, RichText.CHIP_H, 7, c(col, 0.28f + 0.2f * p));
+                    u.drawIcon("pin", rx + 8, y0 + 4, 12, c(lighten(col)), 2f);
+                    double w1 = u.textMid(r.text, rx + 25, cy, cf, c(lighten(col)));
+                    if (r.sub != null) u.textMid(r.sub, rx + 25 + w1 + 6, cy, sf, c(col, 0.75f));
+                    if (done) u.rr(rx + 3, cy, r.w - 6, 1.3, 0.6, c(txt, 0.9f));
+                    if (live) clip(u, id, rx, y0, r.w, RichText.CHIP_H, 7, view);
                 }
                 case RichText.LINK -> {
                     String id = "nb:link:" + r.name;
@@ -1050,6 +1069,7 @@ public final class NotebookView {
         richArea(u, "f:compose", cx, y + 43 - fieldH, sx - 8 - cx, fieldH, m.compose, 14, composeLines(u, m, x0, x1));
         if (m.attachOpen) attachMenu(u, m, x, y);
         if (m.tablePick) tablePicker(u, m, x, y);
+        if (m.coordOpen) coordPicker(u, m, x, y);
         if (!m.acItems.isEmpty() && !m.acInCell) autocomplete(u, m, cx, y + 43 - fieldH, false);
     }
 
@@ -1097,6 +1117,7 @@ public final class NotebookView {
     private static void attachMenu(Ui u, Model m, double x, double cy) {
         List<String[]> items = new ArrayList<>(); // id, label, sub, icon, color
         if (m.inWorld) items.add(new String[]{"nb:att:pos", m.attachPos ? "Remove coordinates" : "Attach coordinates", m.hereLabel, "pin", "4ade80"});
+        items.add(new String[]{"nb:att:coords", "Coordinates…", "any place, right where your cursor is", "pin", "4ade80"});
         items.add(new String[]{"nb:att:shot", "Screenshots…", m.attachShot != null ? m.attachShot + " attached" : "pick one or more", "image", "7dd3fc"});
         items.add(new String[]{"nb:att:sketch", "Sketch…", "draw something or pick a sketch", "pencil", "f472b6"});
         items.add(new String[]{"nb:att:link", "Link a chat…", "pick a folder and chat", "message", "7dd3fc"});
@@ -1121,6 +1142,55 @@ public final class NotebookView {
             u.hit(it[0], x + 8, iy, w - 16, 44, 10);
             iy += 48;
         }
+    }
+
+    /** Koordinaten einfügen: x, y, z und Dimension eintippen – landet als Chip an der Cursor-Stelle. */
+    private static void coordPicker(Ui u, Model m, double x, double cy) {
+        Theme.Accent a = Theme.accent();
+        double w = 360, h = 222, y = cy - h - 10;
+        u.shadow(x, y + 6, w, h, 16, 0.5f, 0x000000);
+        u.rr(x, y, w, h, 16, c(0x151b24, 0.98f));
+        u.strokeRr(x, y, w, h, 16, c(0xffffff, 0.12f));
+        u.hit("passive:nb:coordpanel", x, y, w, h, 16);
+        u.f.occlude(x, y, w, h);
+        u.text("COORDINATES", x + 18, y + 14, Fonts.inter(Fonts.BOLD, 10.5f), c(DIM));
+        if (m.inWorld) {
+            Font hf = Fonts.inter(Fonts.SEMIBOLD, 11.5f);
+            String t = "Use my position";
+            double tw = u.width(t, hf);
+            float hp = u.hp("nb:cp:here");
+            u.drawIcon("pin", x + w - 18 - tw - 16, y + 13, 12, c(lighten(a.c1()), 0.7f + 0.3f * hp), 2f);
+            u.text(t, x + w - 18 - tw, y + 13, hf, c(lighten(a.c1()), 0.7f + 0.3f * hp));
+            u.hit("nb:cp:here", x + w - 18 - tw - 22, y + 6, tw + 26, 26, 8);
+        }
+        double fx = x + 18, fw = (w - 36 - 16) / 3, fy = y + 40;
+        String[] lbl = {"X", "Y", "Z"};
+        TextField[] tf = {m.coordX, m.coordY, m.coordZ};
+        for (int i = 0; i < 3; i++) {
+            double bx = fx + i * (fw + 8);
+            u.textField("f:cp" + lbl[i].toLowerCase(), bx, fy, fw, 40, tf[i], Fonts.inter(Fonts.MEDIUM, 14), null, 0, 34);
+            u.text(lbl[i], bx + 13, fy + 11, Fonts.inter(Fonts.BOLD, 13), c(DIM));
+        }
+        // Dimension
+        String[][] dims = {{"overworld", "Overworld", "4ade80"}, {"nether", "Nether", "f87171"}, {"end", "The End", "c084fc"}};
+        double dy = fy + 54, dw = (w - 36 - 16) / 3;
+        for (int i = 0; i < 3; i++) {
+            String id = "nb:cp:dim:" + dims[i][0];
+            boolean on = dims[i][0].equals(m.coordDim);
+            int col = Integer.parseInt(dims[i][2], 16);
+            float hp = u.hp(id);
+            double bx = fx + i * (dw + 8);
+            u.rr(bx, dy, dw, 34, 10, c(on ? col : 0xffffff, on ? 0.16f : 0.04f + 0.05f * hp));
+            u.strokeRr(bx, dy, dw, 34, 10, on ? c(col, 0.55f) : c(0xffffff, 0.08f));
+            Font df = Fonts.inter(Fonts.SEMIBOLD, 12.5f);
+            u.textMid(dims[i][1], bx + dw / 2 - u.width(dims[i][1], df) / 2, dy + 17, df, c(on ? lighten(col) : SOFT));
+            u.hit(id, bx, dy, dw, 34, 10);
+        }
+        // Knöpfe
+        double by = y + h - 18 - 38;
+        if (m.coordError != null) u.text(u.fit(m.coordError, Fonts.inter(Fonts.REGULAR, 11.5f), w - 36 - 200), fx, by + 12, Fonts.inter(Fonts.REGULAR, 11.5f), c(Theme.BAD));
+        u.button("nb:cp:insert", x + w - 18 - 100, by, 100, 38, "Insert", Ui.Style.PRIMARY, null);
+        u.button("nb:cp:cancel", x + w - 18 - 100 - 8 - 90, by, 90, 38, "Cancel", Ui.Style.SECONDARY, null);
     }
 
     /** Tabellengröße wählen (wie in Word): Raster, Maus bestimmt Zeilen × Spalten. */
