@@ -980,9 +980,7 @@ public class MeepSettingsScreen extends MeepScreen {
         Section comp = new Section("Companion mods");
         var fl = FabricLoader.getInstance();
         String[][] mods = {{"meepedia", "Meepedia", "The Minecraft wiki, right in your game"},
-                {"blockwrapped", "Blockwrapped", "Your Minecraft year in review"},
-                {"itemwaypoints", "Item Waypoints", "JourneyMap waypoints for dropped items"},
-                {"autofish", "AutoFish", "Casts and reels in your fishing rod"}};
+                {"blockwrapped", "Blockwrapped", "Your Minecraft year in review"}};
         for (String[] md : mods) {
             boolean loaded = fl.isModLoaded(md[0]);
             Row r;
