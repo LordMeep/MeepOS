@@ -16,25 +16,30 @@ public class MeepInboxScreen extends MeepScreen {
     private final Screen parent;
     private final InboxView.Model model = new InboxView.Model();
     private final TextField subject = new TextField();
+    private final TextField formText = new TextField();
     private final TextField text = new TextField();
+    private final de.lordmeep.meep.ui.FeedbackView.Model form = new de.lordmeep.meep.ui.FeedbackView.Model();
 
     public MeepInboxScreen(Screen parent) {
         super("Inbox");
         this.parent = parent;
-        subject.maxLength = 80;
-        subject.placeholder = "e.g. My notes are gone after an update";
+        MeepFeedbackScreen.setupFields(form, subject, formText);
+        form.canSend = true;
         text.multiline = true;
         text.enterNewline = true;
         text.maxLength = 2000;
+        text.placeholder = "Write a reply…";
         fields.put("f:subject", subject);
-        fields.put("f:text", text);
-        model.subject = subject;
+        fields.put("f:text", formText);
+        fields.put("f:reply", text);
+        model.form = form;
         model.text = text;
     }
 
     @Override
     protected void init() {
         super.init();
+        form.name = minecraft.getUser().getName();
         reload();
         if (model.selected == null && lastSelected != null) select(Inbox.ticket(lastSelected));
         else if (model.selected == null && !model.tickets.isEmpty()) {
@@ -60,7 +65,8 @@ public class MeepInboxScreen extends MeepScreen {
         model.confirmClose = false;
         lastSelected = t == null ? null : t.id;
         if (t != null) Inbox.markRead(t.id);
-        text.placeholder = t == null ? "Describe it as well as you can – what happened, what you expected, what you tried…" : "Write a reply…";
+        form.error = null;
+        form.status = null;
         reload();
         focus(t == null ? subject : text);
         markDirty();
@@ -90,7 +96,8 @@ public class MeepInboxScreen extends MeepScreen {
         StringBuilder k = new StringBuilder();
         for (Inbox.Ticket t : model.tickets) k.append(t.id).append(t.open).append(t.unread).append(t.messages.size()).append(',');
         return k + "|" + (model.selected == null ? "-" : model.selected.id) + model.sending + model.checking + model.confirmClose + model.error + model.status
-                + subject.text.isBlank() + text.text.isBlank() + "|" + Math.round(model.scroll) + Inbox.canOpen();
+                + text.text.isBlank() + "|" + Math.round(model.scroll) + Inbox.canOpen()
+                + "|" + form.kind + form.rating + form.withName + form.withMods + form.sending + form.status + form.error + de.lordmeep.meep.ui.FeedbackView.ready(form);
     }
 
     @Override
@@ -115,24 +122,33 @@ public class MeepInboxScreen extends MeepScreen {
         return false;
     }
 
+    /** „New ticket“ – geht genau wie „Send feedback“ raus und wird zum Ticket. */
     private void openTicket() {
-        String s = subject.text.trim(), msg = text.text.trim();
-        if (model.sending || s.isEmpty() || msg.isEmpty() || !Inbox.canOpen() || tooFast()) return;
-        model.sending = true;
-        model.error = null;
-        model.status = null;
+        if (form.sending || !de.lordmeep.meep.ui.FeedbackView.ready(form) || !Inbox.canOpen()) return;
+        if (de.lordmeep.meep.data.FeedbackSender.tooSoon()) {
+            form.status = "Please wait a minute before sending more.";
+            markDirty();
+            return;
+        }
+        form.sending = true;
+        form.error = null;
+        form.status = null;
         markDirty();
-        Inbox.open(s, msg, null, res -> {
-            model.sending = false;
-            if (res.startsWith("!")) {
-                model.error = res.substring(1);
-            } else {
-                lastSent = System.currentTimeMillis();
+        de.lordmeep.meep.data.FeedbackSender.send(form, res -> {
+            form.sending = false;
+            if (res.startsWith("ticket:")) {
                 subject.setText("");
-                text.setText("");
+                formText.setText("");
+                form.rating = 0;
                 reload();
-                select(Inbox.ticket(res));
-                model.status = "Ticket opened. You'll find the answer here.";
+                select(Inbox.ticket(res.substring(7)));
+                model.status = "Sent. You'll find the answer here.";
+            } else if (res.equals("ok")) {
+                subject.setText("");
+                formText.setText("");
+                form.status = "Sent – but as plain feedback, because you already have " + Inbox.MAX_OPEN + " open tickets.";
+            } else {
+                form.error = res;
             }
             markDirty();
         });
@@ -182,8 +198,17 @@ public class MeepInboxScreen extends MeepScreen {
     }
 
     @Override
+    protected boolean redrawAllOnHover() {
+        return model.selected == null; // Sterne im Formular bis zur Maus hervorheben
+    }
+
+    @Override
     protected void onAction(String id) {
-        if (id.startsWith("t:")) {
+        if (model.selected == null && MeepFeedbackScreen.formAction(form, id)) {
+            markDirty();
+            return;
+        }
+        if (id.startsWith("t:") && !id.startsWith("t:name") && !id.startsWith("t:mods")) {
             select(Inbox.ticket(id.substring(2)));
             return;
         }

@@ -25,7 +25,10 @@ public final class InboxView {
         public List<Inbox.Ticket> tickets = List.of();
         /** gewähltes Ticket, oder null = Formular „Neues Ticket“ */
         public Inbox.Ticket selected;
-        public TextField subject, text;
+        /** Antwortfeld im Ticket */
+        public TextField text;
+        /** „New ticket“ = dasselbe Formular wie „Send feedback“ */
+        public FeedbackView.Model form;
         public boolean sending, checking, confirmClose;
         /** Fehlercode ("offline", "server", "slow", "too-many-open", "closed") oder null */
         public String error;
@@ -48,7 +51,7 @@ public final class InboxView {
         list(u, m, cx, top, LIST_W, ch);
         u.rr(cx + LIST_W, top + 16, 1, ch - 32, 0, c(0xffffff, 0.07f));
         double px = cx + LIST_W + 28, pw = cw - LIST_W - 56;
-        if (m.selected == null) newTicket(u, m, px, top + 24, pw, ch - 48);
+        if (m.selected == null) newTicket(u, m, px, pw, top, ch);
         else ticket(u, m, m.selected, px, top + 22, pw, ch - 44);
 
         // Fußleiste
@@ -57,8 +60,8 @@ public final class InboxView {
         u.button("back", cx, by + 16, 120, 42, "Back", Ui.Style.SECONDARY, "arrow-left");
         double sbx = cx + cw - 170;
         if (m.selected == null) {
-            boolean ok = Inbox.canOpen() && !m.subject.text.isBlank() && !m.text.text.isBlank() && !m.sending;
-            String label = m.sending ? "Opening…" : "Open ticket";
+            boolean ok = Inbox.canOpen() && FeedbackView.ready(m.form) && !m.form.sending;
+            String label = m.form.sending ? "Sending…" : "Send";
             if (ok) u.button("open", sbx, by + 16, 170, 42, label, Ui.Style.PRIMARY, "send");
             else u.withAlpha(0.45f, () -> u.button("noop", sbx, by + 16, 170, 42, label, Ui.Style.PRIMARY, "send"));
         } else if (m.selected.open) {
@@ -129,13 +132,12 @@ public final class InboxView {
 
     // ------------------------------------------------------------------ Neues Ticket
 
-    private static void newTicket(Ui u, Model m, double x, double y, double w, double h) {
-        u.text("New ticket", x, y, Fonts.display(22), c(TEXT_BRIGHT));
-        u.text(u.fit("A question, a problem or an idea – the MeepOS team answers here, usually within a few days.", Fonts.inter(Fonts.REGULAR, 13.5f), w),
-                x, y + 36, Fonts.inter(Fonts.REGULAR, 13.5f), c(MUTED));
-        double fy = y + 78;
+    private static void newTicket(Ui u, Model m, double x, double w, double top, double ch) {
         if (!Inbox.canOpen()) {
+            double fy = top + 26;
+            u.text("New ticket", x, fy, Fonts.display(22), c(TEXT_BRIGHT));
             double bh = 58;
+            fy += 48;
             u.rr(x, fy, w, bh, 12, c(Theme.WARN, 0.10f));
             u.strokeRr(x, fy, w, bh, 12, c(Theme.WARN, 0.32f));
             u.drawIcon("info", x + 16, fy + 19, 20, c(Theme.WARN), 2f);
@@ -143,13 +145,7 @@ public final class InboxView {
             u.text("Close one of them to open a new ticket.", x + 48, fy + 32, Fonts.inter(Fonts.REGULAR, 12.5f), c(SOFT));
             return;
         }
-        u.text("Subject", x, fy, Fonts.inter(Fonts.SEMIBOLD, 12.5f), c(MUTED));
-        u.textField("f:subject", x, fy + 22, w, 42, m.subject, Fonts.inter(Fonts.MEDIUM, 14), null, 0, 16);
-        double ly = fy + 82;
-        u.text("Message", x, ly, Fonts.inter(Fonts.SEMIBOLD, 12.5f), c(MUTED));
-        double ah = Math.max(120, y + h - (ly + 22) - 40);
-        u.textArea("f:text", x, ly + 22, w, ah, m.text, Fonts.inter(Fonts.MEDIUM, 14), 16, 21);
-        foot(u, m, x, ly + 22 + ah + 14, w, "Only what you write here is sent, with your MeepOS version. Your IP address isn't stored.");
+        FeedbackView.form(u, m.form, x, w, top + 26, top + ch);
     }
 
     // ------------------------------------------------------------------ Ticket-Verlauf
@@ -182,7 +178,7 @@ public final class InboxView {
         thread(u, m, t, x, w, listTop, listBottom);
         if (t.open) {
             double fy = listBottom + 12;
-            u.textArea("f:text", x, fy, w, inputH, m.text, Fonts.inter(Fonts.MEDIUM, 14), 16, 21);
+            u.textArea("f:reply", x, fy, w, inputH, m.text, Fonts.inter(Fonts.MEDIUM, 14), 16, 21);
             foot(u, m, x, fy + inputH + 10, w, "Only what you write here is sent, with your MeepOS version. Your IP address isn't stored.");
         } else {
             Font nf = Fonts.inter(Fonts.REGULAR, 12.5f);

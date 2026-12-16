@@ -21,6 +21,8 @@ public final class FeedbackView {
         public String kind = "idea";
         public int rating;
         public TextField text;
+        /** Betreff – wird in der Inbox der Name des Tickets */
+        public TextField subject;
         public boolean withName, withMods = true, canSend, sending;
         public String name = "";
         public String status;
@@ -44,7 +46,41 @@ public final class FeedbackView {
             thanks(u, m, cx, top, cw, ch);
             return;
         }
-        double ix = cx + 32, iw = cw - 64, y = top + 26;
+        form(u, m, cx + 32, cw - 64, top + 26, top + ch);
+
+        // Fußleiste
+        double fy = vh - 72;
+        u.rr(0, fy - 1, u.f.vw, 1, 0, c(0xffffff, 0.06f));
+        double sbx = cx + cw - 150;
+        boolean empty = !ready(m);
+        if (m.canSend && m.error != null && !m.sending) {
+            // nach einem Fehler: nochmal versuchen oder Text kopieren
+            u.button("send", sbx, fy + 16, 150, 42, "Try again", Ui.Style.PRIMARY, "refresh");
+            u.button("copy", sbx - 12 - 150, fy + 16, 150, 42, "Copy text", Ui.Style.SECONDARY, "copy");
+            u.button("cancel", sbx - 24 - 150 - 120, fy + 16, 120, 42, "Cancel", Ui.Style.SECONDARY, null);
+            return;
+        }
+        if (m.canSend) {
+            if (empty || m.sending) u.withAlpha(0.45f, () -> u.button("noop", sbx, fy + 16, 150, 42, m.sending ? "Sending…" : "Send", Ui.Style.PRIMARY, "send"));
+            else u.button("send", sbx, fy + 16, 150, 42, "Send", Ui.Style.PRIMARY, "send");
+        } else {
+            if (m.text.text.isBlank()) u.withAlpha(0.45f, () -> u.button("noop", sbx, fy + 16, 150, 42, "Copy text", Ui.Style.PRIMARY, "copy"));
+            else u.button("copy", sbx, fy + 16, 150, 42, "Copy text", Ui.Style.PRIMARY, "copy");
+        }
+        u.button("cancel", sbx - 12 - 120, fy + 16, 120, 42, "Cancel", Ui.Style.SECONDARY, null);
+    }
+
+    /** Betreff und Text ausgefüllt? */
+    public static boolean ready(Model m) {
+        return !m.text.text.isBlank() && (m.subject == null || !m.subject.text.isBlank());
+    }
+
+    /**
+     * Das Formular selbst (ohne Seite, Karte und Knöpfe) – auch die Inbox benutzt es für „New ticket“.
+     * ix/iw = Inhaltsbreite, y = oberer Rand des Inhalts, bottom = unterer Rand der Karte.
+     */
+    public static void form(Ui u, Model m, double ix, double iw, double y, double bottom) {
+        Theme.Accent a = Theme.accent();
         u.text("Hey,", ix, y, Fonts.display(22), c(TEXT_BRIGHT));
         y += 38;
         u.text("What is it about?", ix, y, Fonts.inter(Fonts.SEMIBOLD, 12.5f), c(MUTED));
@@ -76,7 +112,11 @@ public final class FeedbackView {
             u.hit(id, ix + (i - 1) * 34 - 3, y - 3, 32, 32, 8);
         }
         y += 44;
-        double th = Math.max(90, ch - (y - top) - 150);
+        if (m.subject != null) {
+            u.textField("f:subject", ix, y, iw, 42, m.subject, Fonts.inter(Fonts.MEDIUM, 14), null, 0, 16);
+            y += 54;
+        }
+        double th = Math.max(90, bottom - y - 150);
         u.textArea("f:text", ix, y, iw, th, m.text, Fonts.inter(Fonts.MEDIUM, 14), 16, 21);
         y += th + 14;
         // Was mitgeschickt wird
@@ -107,27 +147,6 @@ public final class FeedbackView {
                     : "Sending from the game goes live with the release. Until then you can copy your feedback.";
             u.text(u.fit(foot, Fonts.inter(Fonts.REGULAR, 12), iw), ix, y, Fonts.inter(Fonts.REGULAR, 12), c(DIM));
         }
-
-        // Fußleiste
-        double fy = vh - 72;
-        u.rr(0, fy - 1, u.f.vw, 1, 0, c(0xffffff, 0.06f));
-        double sbx = cx + cw - 150;
-        boolean empty = m.text.text.isBlank();
-        if (m.canSend && m.error != null && !m.sending) {
-            // nach einem Fehler: nochmal versuchen oder Text kopieren
-            u.button("send", sbx, fy + 16, 150, 42, "Try again", Ui.Style.PRIMARY, "refresh");
-            u.button("copy", sbx - 12 - 150, fy + 16, 150, 42, "Copy text", Ui.Style.SECONDARY, "copy");
-            u.button("cancel", sbx - 24 - 150 - 120, fy + 16, 120, 42, "Cancel", Ui.Style.SECONDARY, null);
-            return;
-        }
-        if (m.canSend) {
-            if (empty || m.sending) u.withAlpha(0.45f, () -> u.button("noop", sbx, fy + 16, 150, 42, m.sending ? "Sending…" : "Send", Ui.Style.PRIMARY, "send"));
-            else u.button("send", sbx, fy + 16, 150, 42, "Send", Ui.Style.PRIMARY, "send");
-        } else {
-            if (empty) u.withAlpha(0.45f, () -> u.button("noop", sbx, fy + 16, 150, 42, "Copy text", Ui.Style.PRIMARY, "copy"));
-            else u.button("copy", sbx, fy + 16, 150, 42, "Copy text", Ui.Style.PRIMARY, "copy");
-        }
-        u.button("cancel", sbx - 12 - 120, fy + 16, 120, 42, "Cancel", Ui.Style.SECONDARY, null);
     }
 
     /** Bestätigung nach dem Senden */
