@@ -33,7 +33,7 @@ import net.fabricmc.loader.api.metadata.Person;
  */
 public final class ModCatalog {
 
-    public static final Set<String> MEEP = Set.of("meepos", "meepedia", "blockwrapped", "wesequencer");
+    public static final Set<String> MEEP = Set.of("meepos", "meepedia", "blockwrapped");
     private static final Set<String> SYSTEM = Set.of("minecraft", "java", "fabricloader", "mixinextras");
 
     public static final class Mod {
